@@ -1,4 +1,4 @@
-# PARQUEADERO INTELIGENTE
+# PROYECTO FINAL – PARQUEADERO INTELIGENTE
 
 **Estudiante:** Juan Esteban Ramírez Ramírez  
 **Asignatura:** Programación II  
@@ -8,13 +8,7 @@
 
 ## Introducción
 
-El proyecto Parqueadero Inteligente consiste en desarrollar un sistema que permita controlar y visualizar los espacios disponibles de un parqueadero, identificando cuándo un espacio se encuentra libre u ocupado.
-
-El proyecto se ha desarrollado por diferentes etapas durante los parciales de Programación II. Inicialmente se trabajó con una ESP32, sensores ultrasónicos HC-SR04 y comunicación WiFi mediante MQTT. Posteriormente, en el Parcial III, se desarrolló una aplicación de escritorio utilizando Python y Tkinter para representar el funcionamiento del parqueadero.
-
-En esta nueva etapa se realizaron mejoras en la organización del código mediante clases y módulos, además de integrar la interfaz gráfica con la ESP32 mediante comunicación MQTT.
-
-El objetivo es tener un sistema organizado, funcional y fácil de utilizar, que permita visualizar los estados de los espacios, mostrar alertas y registrar los eventos.
+El proyecto Parqueadero Inteligente consiste en desarrollar un sistema que permita controlar y visualizar los espacios disponibles de un parqueadero, identificando cuándo un espacio se encuentra libre u ocupado.El proyecto se ha desarrollado por diferentes etapas durante los parciales de Programación II. Inicialmente se trabajó con una ESP32, sensores ultrasónicos HC-SR04 y comunicación WiFi mediante MQTT. Posteriormente, en el Parcial III, se desarrolló una aplicación de escritorio utilizando Python y Tkinter para representar el funcionamiento del parqueadero.En esta nueva etapa se realizaron mejoras en la organización del código mediante clases y módulos, además de integrar la interfaz gráfica con la ESP32 mediante comunicación MQTT.El objetivo es tener un sistema organizado, funcional y fácil de utilizar, que permita visualizar los estados de los espacios, mostrar alertas y registrar los eventos.
 
 ## Objetivo general
 
@@ -53,19 +47,11 @@ El proyecto se desarrolló mediante diferentes etapas, realizando mejoras y corr
 
 ### Primera etapa: Parcial II - Desarrollo del firmware
 
-En esta etapa se trabajó con una ESP32 y tres sensores ultrasónicos HC-SR04.
-
-Los sensores permiten medir la distancia y detectar la presencia de vehículos en los espacios del parqueadero.
-
-También se implementó la conexión WiFi y la comunicación MQTT para enviar la información del sistema.
-
-Se utilizó Wokwi para realizar la simulación del circuito y comprobar el funcionamiento de los componentes.
+En esta etapa se trabajó con una ESP32 y tres sensores ultrasónicos HC-SR04.Los sensores permiten medir la distancia y detectar la presencia de vehículos en los espacios del parqueadero.También se implementó la conexión WiFi y la comunicación MQTT para enviar la información del sistema.Se utilizó Wokwi para realizar la simulación del circuito y comprobar el funcionamiento de los componentes.
 
 ### Segunda etapa: Parcial III - Desarrollo de la interfaz gráfica
 
-En esta etapa se desarrolló una aplicación de escritorio utilizando Python y Tkinter.
-
-La interfaz permitía representar el funcionamiento de los espacios del parqueadero mediante estados de LIBRE y OCUPADO.
+En esta etapa se desarrolló una aplicación de escritorio utilizando Python y Tkinter.La interfaz permitía representar el funcionamiento de los espacios del parqueadero mediante estados de LIBRE y OCUPADO.
 
 Se implementaron las siguientes funciones:
 
@@ -79,17 +65,9 @@ Se implementaron las siguientes funciones:
 
 También se trabajó con clases para organizar el código y separar las funciones del programa.
 
-### Tercera etapa: Mejoras e integración del sistema
+### Proyecto Final: Integración del sistema
 
-En esta etapa se realizaron mejoras a la aplicación anterior.
-
-Se organizó el código en diferentes archivos y clases, separando las responsabilidades de los sensores, los espacios, las alertas, el historial y la interfaz gráfica.
-
-Además, se integró la comunicación MQTT para recibir los datos enviados por la ESP32.
-
-Actualmente, al cambiar la distancia de los sensores en Wokwi, la información se envía mediante MQTT y la interfaz gráfica actualiza el estado correspondiente del espacio.
-
-Esta integración permite comprobar la comunicación entre la simulación electrónica y la aplicación de escritorio.
+En esta etapa se realizaron mejoras a la aplicación anterior.Se organizó el código en diferentes archivos y clases, separando las responsabilidades de los sensores, los espacios, las alertas, el historial y la interfaz gráfica.Además, se integró la comunicación MQTT para recibir los datos enviados por la ESP32.Actualmente, al cambiar la distancia de los sensores en Wokwi, la información se envía mediante MQTT y la interfaz gráfica actualiza el estado correspondiente del espacio.Esta integración permite comprobar la comunicación entre la simulación electrónica y la aplicación de escritorio.
 
 ## Organización de los archivos
 
@@ -126,9 +104,7 @@ Muestra el nombre del sistema: PARQUEADERO INTELIGENTE.
 
 ### Estado de conexión MQTT
 
-Permite observar si la aplicación está conectada o desconectada del servidor MQTT.
-
-Cuando la conexión está activa, aparece el mensaje de conexión en color verde.
+Permite observar si la aplicación está conectada o desconectada del servidor MQTT. Cuando la conexión está activa, aparece el mensaje de conexión en color verde.
 
 ### Espacios de parqueadero
 
@@ -159,15 +135,11 @@ Presenta mensajes dependiendo de la situación del parqueadero:
 
 ### Historial de eventos
 
-Registra los cambios de estado de los espacios y muestra la hora en la que ocurrió cada evento.
-
-También cuenta con un botón para limpiar el historial.
+Registra los cambios de estado de los espacios y muestra la hora en la que ocurrió cada evento.También cuenta con un botón para limpiar el historial.
 
 ## Organización mediante clases
 
-Una de las mejoras realizadas fue organizar el programa mediante programación orientada a objetos.
-
-Cada clase tiene una responsabilidad diferente:
+Una de las mejoras realizadas fue organizar el programa mediante programación orientada a objetos.Cada clase tiene una responsabilidad diferente:
 
 - **Sensor:** almacena la distancia y el estado recibido.
 - **Espacio:** representa cada espacio del parqueadero.
@@ -181,31 +153,12 @@ Esta organización permite que el código sea más fácil de comprender y modifi
 
 ## Comunicación MQTT
 
-La comunicación MQTT permite intercambiar información entre la ESP32 y la aplicación de escritorio.
-
-La ESP32 envía los datos de los sensores mediante diferentes temas MQTT.
-
-Python recibe los mensajes, los procesa y actualiza la información correspondiente en la interfaz gráfica.
-
-También se implementó el envío de comandos desde la aplicación hacia la ESP32.
-
-De esta manera, los dos componentes pueden intercambiar información.
+La comunicación MQTT permite intercambiar información entre la ESP32 y la aplicación de escritorio.La ESP32 envía los datos de los sensores mediante diferentes temas MQTT.Python recibe los mensajes, los procesa y actualiza la información correspondiente en la interfaz gráfica.También se implementó el envío de comandos desde la aplicación hacia la ESP32. De esta manera, los dos componentes pueden intercambiar información.
 
 ## Lógica de funcionamiento del programa
 
 El programa comienza ejecutando el archivo `main.py`.
-
-Primero se crean los tres sensores y los tres espacios del parqueadero.
-
-Después se crean los objetos encargados del historial y las alertas.
-
-Posteriormente se establece la conexión con el servidor MQTT y se inicia la interfaz gráfica.
-
-La aplicación recibe los datos enviados por la ESP32 y actualiza los estados de los espacios.
-
-La interfaz realiza una actualización automática cada segundo, mostrando los estados, las distancias, el contador y los mensajes de alerta.
-
-Cuando se detecta un cambio de estado, el sistema registra el evento en el historial con su respectiva hora.
+Primero se crean los tres sensores y los tres espacios del parqueadero.Después se crean los objetos encargados del historial y las alertas.Posteriormente se establece la conexión con el servidor MQTT y se inicia la interfaz gráfica.La aplicación recibe los datos enviados por la ESP32 y actualiza los estados de los espacios. La interfaz realiza una actualización automática cada segundo, mostrando los estados, las distancias, el contador y los mensajes de alerta.Cuando se detecta un cambio de estado, el sistema registra el evento en el historial con su respectiva hora.
 
 ## Cómo ejecutar el programa
 
@@ -245,21 +198,8 @@ python main.py
 ## Control de versiones con Git y GitHub
 
 Durante el desarrollo del proyecto se utiliza Git para registrar los cambios realizados en el código.
-
-Cada mejora, corrección o modificación importante se puede guardar mediante un commit.
-
-GitHub permite almacenar el proyecto y consultar los archivos correspondientes a las diferentes etapas de desarrollo.
-
-Esto permite mostrar la evolución del trabajo desde el firmware de la ESP32 hasta la integración con la interfaz gráfica.
+Cada mejora, corrección o modificación importante se puede guardar mediante un commit. GitHub permite almacenar el proyecto y consultar los archivos correspondientes a las diferentes etapas de desarrollo.Esto permite mostrar la evolución del trabajo desde el firmware de la ESP32 hasta la integración con la interfaz gráfica.
 
 ## Conclusión
 
-El desarrollo del Parqueadero Inteligente permitió aplicar los conocimientos adquiridos durante los diferentes parciales de Programación II.
-
-A través del proyecto se trabajó con Python, programación orientada a objetos, interfaces gráficas, sensores ultrasónicos y comunicación MQTT.
-
-También se realizaron mejoras en la organización del código, separando las responsabilidades mediante clases y módulos.
-
-Finalmente, se logró integrar la simulación de la ESP32 con la aplicación de escritorio, permitiendo visualizar los cambios de estado de los espacios del parqueadero en tiempo real.
-
-Este proyecto representa el proceso de aprendizaje y evolución realizado durante la asignatura.s
+El desarrollo del Parqueadero Inteligente permitió aplicar los conocimientos adquiridos durante los diferentes parciales de Programación II. A través del proyecto se trabajó con Python, programación orientada a objetos, interfaces gráficas, sensores ultrasónicos y comunicación MQTT. También se realizaron mejoras en la organización del código, separando las responsabilidades mediante clases y módulos. Finalmente, se logró integrar la simulación de la ESP32 con la aplicación de escritorio, permitiendo visualizar los cambios de estado de los espacios del parqueadero en tiempo real. Este proyecto representa el proceso de aprendizaje y evolución realizado durante la asignatura.
