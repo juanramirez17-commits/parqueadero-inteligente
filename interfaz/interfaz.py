@@ -1,21 +1,28 @@
 
 import tkinter as tk
 
+
 class Interfaz:
-    def __init__(self, ventana, parqueadero, historial, alerta):
+
+    def __init__(self, ventana, parqueadero, historial, alerta, conexion):
         self.ventana = ventana
         self.parqueadero = parqueadero
         self.historial = historial
         self.alerta = alerta
+        self.conexion = conexion
+
+        self.estados_anteriores = {}
 
         self.ventana.title("Parqueadero Inteligente")
-        self.ventana.geometry("700x550")
+        self.ventana.geometry("700x600")
         self.ventana.configure(bg="#eeeeee")
 
         self.crear_elementos()
         self.actualizar()
 
+    # Crear los elementos de la ventana
     def crear_elementos(self):
+
         titulo = tk.Label(
             self.ventana,
             text="PARQUEADERO INTELIGENTE",
@@ -24,15 +31,29 @@ class Interfaz:
         )
         titulo.pack(pady=15)
 
+        self.conexion_texto = tk.Label(
+            self.ventana,
+            text="Conectando al servidor MQTT...",
+            font=("Arial", 11, "bold"),
+            bg="#eeeeee"
+        )
+        self.conexion_texto.pack(pady=5)
+
         self.etiquetas = []
 
         for espacio in self.parqueadero.espacios:
-            marco = tk.Frame(self.ventana, bg="white", padx=15, pady=10)
+
+            marco = tk.Frame(
+                self.ventana,
+                bg="white",
+                padx=15,
+                pady=10
+            )
             marco.pack(pady=8, padx=30, fill="x")
 
             etiqueta = tk.Label(
                 marco,
-                text="",
+                text="Sin lectura",
                 font=("Arial", 13, "bold"),
                 bg="white"
             )
@@ -40,16 +61,16 @@ class Interfaz:
 
             self.etiquetas.append(etiqueta)
 
-            boton = tk.Button(
-                marco,
-                text="Cambiar estado",
-                command=lambda e=espacio: self.cambiar_espacio(e)
-            )
-            boton.pack(side="right", padx=10)
+        self.boton_actualizar = tk.Button(
+            self.ventana,
+            text="Solicitar actualizacion",
+            command=self.solicitar_actualizacion
+        )
+        self.boton_actualizar.pack(pady=10)
 
         self.contador = tk.Label(
             self.ventana,
-            text="",
+            text="Espacios libres: 0 | Ocupados: 0",
             font=("Arial", 12),
             bg="#eeeeee"
         )
@@ -57,7 +78,7 @@ class Interfaz:
 
         self.mensaje = tk.Label(
             self.ventana,
-            text="",
+            text="Esperando sensores...",
             font=("Arial", 12, "bold"),
             bg="#eeeeee"
         )
@@ -70,7 +91,11 @@ class Interfaz:
             bg="#eeeeee"
         ).pack(pady=5)
 
-        self.lista = tk.Listbox(self.ventana, width=65, height=8)
+        self.lista = tk.Listbox(
+            self.ventana,
+            width=75,
+            height=8
+        )
         self.lista.pack(pady=5)
 
         tk.Button(
@@ -79,31 +104,88 @@ class Interfaz:
             command=self.limpiar_historial
         ).pack(pady=8)
 
-    def cambiar_espacio(self, espacio):
-        estado = espacio.cambiar_estado()
+    # Solicitar una nueva lectura a la ESP32
+    def solicitar_actualizacion(self):
 
-        if estado:
-            mensaje = f"Espacio {espacio.numero} ocupado"
+        if self.conexion.enviar_comando("solicitar_estado"):
+            evento = self.historial.agregar_evento(
+                "Solicitud de actualizacion enviada a la ESP32"
+            )
+            self.lista.insert(tk.END, evento)
+
         else:
-            mensaje = f"Espacio {espacio.numero} libre"
+            self.mensaje.config(
+                text="No se pudo enviar la solicitud"
+            )
 
-        evento = self.historial.agregar_evento(mensaje)
-        self.lista.insert(tk.END, evento)
+    # Recibir los datos enviados por MQTT
+    def recibir_datos(self):
 
-        self.actualizar()
+        for espacio in self.parqueadero.espacios:
 
+            tema = "parqueadero/espacio" + str(espacio.numero)
+
+            if tema in self.conexion.estados:
+
+                datos = self.conexion.estados[tema]
+
+                espacio.sensor.actualizar_datos(datos)
+
+                estado = datos.get("estado", "SIN_LECTURA")
+
+                if self.estados_anteriores.get(tema) != estado:
+
+                    if estado in ["OCUPADO", "DISPONIBLE"]:
+                        mensaje = (
+                            "Espacio " + str(espacio.numero)
+                            + ": " + estado
+                        )
+
+                        evento = self.historial.agregar_evento(mensaje)
+                        self.lista.insert(tk.END, evento)
+
+                    self.estados_anteriores[tema] = estado
+
+    # Actualizar la ventana
     def actualizar(self):
-        for i, espacio in enumerate(self.parqueadero.espacios):
-            ocupado = espacio.actualizar_estado()
 
-            if ocupado:
+        self.recibir_datos()
+
+        if self.conexion.conectado:
+            self.conexion_texto.config(
+                text="Conexion MQTT: CONECTADA",
+                fg="green"
+            )
+        else:
+            self.conexion_texto.config(
+                text="Conexion MQTT: DESCONECTADA",
+                fg="red"
+            )
+
+        for i, espacio in enumerate(self.parqueadero.espacios):
+
+            ocupado = espacio.actualizar_estado()
+            distancia = espacio.sensor.leer_distancia()
+
+            if ocupado is True:
                 texto = f"Espacio {espacio.numero}: OCUPADO"
                 color = "red"
-            else:
+
+            elif ocupado is False:
                 texto = f"Espacio {espacio.numero}: LIBRE"
                 color = "green"
 
-            self.etiquetas[i].config(text=texto, fg=color)
+            else:
+                texto = f"Espacio {espacio.numero}: SIN LECTURA"
+                color = "gray"
+
+            if distancia is not None:
+                texto += f" | {distancia} cm"
+
+            self.etiquetas[i].config(
+                text=texto,
+                fg=color
+            )
 
         libres = self.parqueadero.contar_libres()
         ocupados = self.parqueadero.contar_ocupados()
@@ -115,10 +197,13 @@ class Interfaz:
         mensaje = self.alerta.verificar_parqueadero(
             self.parqueadero.espacios
         )
+
         self.mensaje.config(text=mensaje)
 
-        self.ventana.after(2000, self.actualizar)
+        self.ventana.after(1000, self.actualizar)
 
+    # Limpiar el historial
     def limpiar_historial(self):
+
         self.historial.limpiar()
         self.lista.delete(0, tk.END)

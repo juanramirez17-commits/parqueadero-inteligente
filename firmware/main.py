@@ -1,8 +1,9 @@
+
 import time
 
 from sensores import revisar_parqueadero, estado_espacio
 from wifi import conectar_wifi
-from mqtt import conectar_mqtt, enviar_datos
+from mqtt import conectar_mqtt, enviar_datos, revisar_comandos
 
 print("SISTEMA DE PARQUEADERO INTELIGENTE")
 
@@ -19,6 +20,13 @@ while not conectar_mqtt():
 # Funcion principal
 while True:
 
+    # Revisar si llegaron comandos desde Python
+    solicitud = revisar_comandos()
+
+    if solicitud:
+        print("Actualizando datos del parqueadero...")
+
+    # Leer los sensores
     distancias = revisar_parqueadero()
 
     estados = {}
