@@ -1,298 +1,432 @@
 # DOCUMENTO TÉCNICO
-# PARQUEADERO INTELIGENTE
+# PARQUEADERO INTELIGENTE – PARCIAL III
 
-**Proyecto:** Parqueadero Inteligente  
+**Asignatura:** Programación II  
 **Lenguaje de programación:** Python  
 **Biblioteca gráfica:** Tkinter  
 **Entorno de desarrollo:** Visual Studio Code  
-**Autor:** Juan Esteban Ramírez  
-**Asignatura:** Programación II  
+**Proyecto:** Parqueadero Inteligente
 
----
+# Introducción
 
-## INTRODUCCIÓN
+El proyecto Parqueadero Inteligente consiste en desarrollar un programa que permita simular el funcionamiento de un parqueadero y mostrar qué espacios se encuentran libres y cuáles están ocupados.
 
-El proyecto llamado Parqueadero Inteligente consiste en el desarrollo de una aplicación de escritorio creada en Python, cuya finalidad es simular el funcionamiento de un sistema de control de espacios de estacionamiento.
-Este programa permite administrar tres espacios de parqueadero, mostrando en una interfaz gráfica si cada uno se encuentra libre u ocupado. Para representar el funcionamiento de los sensores ultrasónicos, se utiliza una simulación de distancias que permite cambiar el estado de cada espacio mediante un botón.
-La aplicación fue desarrollada utilizando la biblioteca Tkinter, que permite crear ventanas, botones, etiquetas, listas y otros elementos gráficos para que el usuario pueda interactuar con el sistema de una manera sencilla.El proyecto está organizado mediante programación modular y orientada a objetos. Esto significa que las diferentes responsabilidades del programa están separadas en archivos y clases. Por ejemplo, existe una clase encargada de representar los sensores, otra para controlar los espacios, otra para administrar el historial de eventos y otra para generar las alertas del parqueadero.Esta organización permite que el código sea más ordenado, fácil de comprender, mantener y ampliar. También facilita identificar los errores y realizar modificaciones sin tener que cambiar todo el programa.La interfaz se actualiza automáticamente cada dos segundos para consultar los estados de los espacios, actualizar los contadores y comprobar si el parqueadero está lleno o si todos sus espacios se encuentran libres.
-Es importante aclarar que, en esta versión de la interfaz gráfica, los sensores funcionan mediante una simulación de distancias. El sistema también conserva una carpeta independiente con el firmware desarrollado para ESP32 y la comunicación MQTT, correspondiente a la evolución anterior del proyecto. En esta versión, la interfaz de escritorio todavía no recibe directamente los datos de ese firmware.
+Para esta parte del proyecto se utilizó Python y la biblioteca Tkinter, con la que se creó una ventana donde se puede observar el estado de cada espacio, cambiar su ocupación, consultar cuántos lugares están disponibles y revisar los movimientos realizados.
 
----
+El programa se organizó en diferentes archivos para que el código no quedara todo junto. Cada archivo tiene una función dentro del sistema. Por ejemplo, uno se encarga de los sensores, otro de los espacios, otro del historial y otro de la ventana gráfica.
 
-## OBJETIVOS
+En esta versión se trabaja con tres espacios. Cada uno tiene un sensor simulado que maneja dos distancias: 80 centímetros cuando está libre y 10 centímetros cuando está ocupado. El sistema utiliza estos valores para actualizar la información que aparece en pantalla.
 
-### Objetivo general
+# Organización del proyecto
 
-Desarrollar una aplicación de escritorio en Python que permita simular y controlar el estado de tres espacios de un parqueadero, mediante una interfaz gráfica que muestre la disponibilidad de cada espacio, permita registrar los cambios realizados, genere alertas y facilite la visualización de la información.
+El proyecto está dividido en los siguientes archivos:
 
-### Objetivos específicos
+- `main.py`: se encarga de iniciar el programa y conectar las clases.
+- `sensores.py`: contiene el funcionamiento de los sensores simulados.
+- `espacios.py`: permite controlar los espacios y conocer su estado.
+- `historial.py`: guarda los eventos que ocurren.
+- `alertas.py`: revisa la ocupación y genera los mensajes correspondientes.
+- `interfaz.py`: contiene los elementos gráficos que utiliza el usuario.
 
-- Diseñar una interfaz gráfica utilizando la biblioteca Tkinter, con elementos que permitan visualizar y controlar los espacios del parqueadero.
-- Implementar clases para representar los sensores, los espacios de estacionamiento, el parqueadero, el historial de eventos y las alertas.
-- Simular el funcionamiento de los sensores mediante valores de distancia que representen la presencia o ausencia de un vehículo.
-- Establecer una condición para determinar cuándo un espacio se encuentra libre u ocupado.
-- Mostrar visualmente el estado de cada espacio mediante textos y colores.
-- Implementar contadores que indiquen la cantidad de espacios libres y ocupados.
-- Crear un sistema de historial que registre los cambios de estado junto con la hora en que ocurren.
-- Incorporar alertas que informen cuando el parqueadero está lleno, cuando todos sus espacios están libres o cuando todavía hay espacios disponibles.
-- Permitir que el usuario limpie el historial de eventos desde la interfaz gráfica.
-- Organizar el código en diferentes módulos y clases para facilitar su mantenimiento y futuras mejoras.
+Esta organización permite trabajar cada parte por separado. Si se necesita modificar el funcionamiento de los sensores, por ejemplo, se puede hacer directamente en `sensores.py` sin tener que modificar toda la interfaz.
 
----
+# Funcionamiento de los sensores
 
-## DESCRIPCIÓN GENERAL DEL PROYECTO
+El archivo `sensores.py` contiene la clase `Sensor`. Esta parte del programa representa los sensores que se utilizan para detectar si hay un vehículo en un espacio del parqueadero.
 
-El sistema está diseñado para representar el funcionamiento básico de un parqueadero compuesto por tres espacios de estacionamiento. Cada espacio tiene asociado un sensor simulado que proporciona una distancia. Esta distancia es utilizada para determinar si existe un vehículo en el espacio.
+El código comienza creando la clase:
 
-### Funcionamiento de los sensores
+`class Sensor:`
 
-El funcionamiento se basa en la siguiente condición:
+Aquí se establece el nombre de la clase que se va a utilizar para crear los sensores. En el programa se crea un sensor para cada espacio, por eso se necesita que todos tengan el mismo funcionamiento.
 
-- Si la distancia es menor o igual a 20 centímetros, el espacio se considera **OCUPADO**.
-- Si la distancia es mayor a 20 centímetros, el espacio se considera **LIBRE**.
+Dentro de la clase se encuentra:
 
-Inicialmente, los tres sensores tienen una distancia de 80 centímetros, por lo que todos los espacios comienzan en estado libre.
+`def __init__(self, numero):`
 
-Cuando el usuario presiona el botón **Cambiar estado**, el programa modifica la distancia del sensor correspondiente:
+Esta parte se utiliza cuando se crea un sensor. Recibe un número que permite identificarlo. Por ejemplo, el sensor 1 corresponde al primer espacio y el sensor 2 al segundo.
 
-- Si estaba en 80 centímetros, cambia a 10 centímetros y el espacio pasa a estar ocupado.
-- Si estaba en 10 centímetros, vuelve a 80 centímetros y el espacio queda libre.
+Después se encuentran las instrucciones:
 
-Cada vez que se realiza un cambio, el programa registra un evento con la hora correspondiente y actualiza la información mostrada en la ventana.
+`self.numero = numero`
 
-### Secciones principales de la aplicación
+`self.distancia = 80`
 
-La aplicación cuenta con diferentes secciones que trabajan de manera conjunta:
+La primera guarda el número que recibe el sensor. La segunda establece una distancia inicial de 80 centímetros. Se utiliza este valor porque al iniciar el programa todos los espacios aparecen libres.
 
-- **Título principal:** identifica el sistema como Parqueadero Inteligente.
-- **Control de espacios:** muestra los tres espacios y permite cambiar su estado.
-- **Contador de disponibilidad:** indica cuántos espacios están libres y cuántos están ocupados.
-- **Sección de alertas:** presenta mensajes de acuerdo con la situación del parqueadero.
-- **Historial de eventos:** registra los cambios realizados y la hora en que ocurrieron.
-- **Botón para limpiar historial:** permite eliminar los eventos registrados en la lista.
+Más adelante se encuentra:
 
-Todas estas funciones se encuentran conectadas mediante las clases y módulos del proyecto, permitiendo que los cambios realizados por el usuario se reflejen en la interfaz gráfica.
+`def leer_distancia(self):`
 
----
+Esta función permite consultar la distancia que tiene guardada el sensor. Dentro de ella se utiliza `return self.distancia`, que devuelve el valor para que otra clase pueda utilizarlo. Esto es importante porque la clase `Espacio` necesita consultar la distancia para saber si debe mostrar el lugar como libre u ocupado.
 
-## TECNOLOGÍAS Y HERRAMIENTAS UTILIZADAS
+También se encuentra:
 
-Para desarrollar el proyecto Parqueadero Inteligente se utilizaron diferentes herramientas y tecnologías que permitieron construir el sistema, programar su funcionamiento y organizar el código.
+`def cambiar_distancia(self):`
 
-### Python
+Esta función permite simular la entrada y salida de un vehículo. Para hacerlo utiliza una condición `if`.
 
-Python es el lenguaje de programación utilizado para desarrollar la aplicación de escritorio. Se encarga de controlar la lógica del programa, administrar los espacios, procesar los estados de los sensores simulados y registrar los eventos. También permite organizar el proyecto mediante clases y módulos, facilitando la separación de las diferentes funciones del sistema.
+Cuando la distancia es mayor a 20 centímetros, el programa la cambia a 10. Esto representa que un vehículo ingresó al parqueadero. Si la distancia ya es de 10 centímetros, se ejecuta la parte del `else` y vuelve a cambiar a 80 centímetros, simulando que el vehículo salió.
 
-### Tkinter
+De esta manera, el sensor puede alternar entre los dos estados sin necesidad de conectar un dispositivo físico. Es una simulación que permite comprobar el funcionamiento del programa.
 
-Tkinter es una biblioteca de Python que permite crear interfaces gráficas. En este proyecto se utiliza para construir la ventana principal y sus diferentes elementos, como botones, etiquetas, contadores y listas. Gracias a Tkinter, el usuario puede interactuar con el parqueadero sin necesidad de escribir instrucciones directamente en la consola.
+# Control de los espacios del parqueadero
 
-### Visual Studio Code
+En el archivo `espacios.py` se encuentran las clases `Espacio` y `Parqueadero`. Las dos trabajan juntas para controlar los lugares disponibles.
 
-Es el entorno de desarrollo utilizado para escribir, editar y organizar los archivos del proyecto. Permite trabajar con los diferentes módulos de Python y ejecutar el programa para comprobar su funcionamiento.
+Primero aparece:
 
-### Git y GitHub
+`class Espacio:`
 
-Git se utiliza para llevar un control de las modificaciones realizadas durante el desarrollo del proyecto. Cada cambio importante puede guardarse mediante un commit.
-GitHub permite almacenar el código en un repositorio en línea, compartir el proyecto y mostrar su evolución mediante el historial de cambios.
+Esta clase representa un espacio individual del parqueadero. Cada objeto creado con ella tiene un número, un sensor relacionado y una variable que indica si está ocupado.
 
-### ESP32 y sensores ultrasónicos HC-SR04
+En su inicialización se encuentra:
 
-En la primera etapa del proyecto se utilizó un ESP32 junto con tres sensores ultrasónicos HC-SR04 para representar la detección de vehículos en los espacios del parqueadero.
-Los sensores permiten medir distancias mediante ondas ultrasónicas. Esta información se utiliza para determinar si un espacio está ocupado o libre.
+`def __init__(self, numero, sensor):`
 
-### Wokwi
+Esta parte recibe el número del espacio y el sensor que le corresponde. Después se guardan esos datos mediante `self.numero = numero` y `self.sensor = sensor`.
 
-Wokwi es una plataforma de simulación electrónica utilizada en la primera etapa del proyecto. Permitió representar el circuito con el ESP32 y los sensores ultrasónicos sin necesidad de contar físicamente con todos los componentes.
+También se utiliza `self.ocupado = False`. Esto significa que cuando se crea el espacio, inicialmente aparece como libre.
 
-### WiFi y MQTT
+Dentro de esta clase se encuentra:
 
-En la primera etapa también se trabajó con conexión WiFi y comunicación MQTT. Estas tecnologías permiten conectar dispositivos a una red y transmitir información entre ellos.
-En la versión actual de escritorio, la interfaz funciona con sensores simulados y todavía no recibe directamente los datos del ESP32 mediante MQTT.
+`def actualizar_estado(self):`
 
----
+Esta función consulta la distancia del sensor mediante `self.sensor.leer_distancia()`. El resultado se guarda en la variable `distancia`.
 
-## ESTRUCTURA DE CARPETAS Y ARCHIVOS
+Después se utiliza la condición `distancia <= 20`. Si se cumple, significa que el sensor detecta una distancia de 20 centímetros o menos y el espacio se considera ocupado. Si no se cumple, queda libre.
 
-El proyecto Parqueadero Inteligente está organizado en diferentes carpetas y archivos para separar las funciones del sistema. Esta organización permite mantener el código ordenado, facilitar su comprensión y realizar modificaciones sin tener todo el programa en un solo archivo.
+El resultado se guarda en `self.ocupado` y luego se devuelve con `return self.ocupado`. Así, las otras partes del programa pueden conocer el estado actualizado del espacio.
 
-### Archivo principal: `main.py`
+También aparece:
 
-Es el archivo encargado de iniciar la aplicación. Desde aquí se crean los tres sensores simulados, los espacios del parqueadero, el historial y el sistema de alertas.
-También se crea la ventana principal y se conectan los diferentes módulos para que trabajen juntos.
+`def cambiar_estado(self):`
 
-### Carpeta `modelo`
+Esta función se utiliza cuando el usuario quiere cambiar la ocupación de un espacio. Primero llama a `self.sensor.cambiar_distancia()` para modificar la distancia y después utiliza `self.actualizar_estado()` para comprobar cómo quedó el espacio.
 
-Contiene las clases encargadas de controlar la lógica y los datos del parqueadero.
+La segunda clase del archivo es:
 
-- **`sensores.py`:** contiene la clase Sensor, encargada de simular las distancias de los sensores.
-- **`espacios.py`:** contiene las clases Espacio y Parqueadero. Permite determinar si los espacios están libres u ocupados y realizar los respectivos conteos.
-- **`historial.py`:** registra los eventos del sistema junto con la hora en que ocurren.
-- **`alertas.py`:** verifica el estado general del parqueadero y muestra mensajes según la cantidad de espacios ocupados.
+`class Parqueadero:`
 
-### Carpeta `interfaz`
+Esta clase permite administrar todos los espacios desde un solo lugar. En su inicialización recibe una lista llamada `espacios`, que contiene los objetos creados anteriormente.
 
-Contiene el archivo `interfaz.py`, donde se encuentra la clase Interfaz.
-Este módulo construye la ventana gráfica utilizando Tkinter. También permite cambiar el estado de los espacios, visualizar los contadores, consultar el historial y limpiar los eventos registrados.
+La instrucción `self.espacios = espacios` guarda esa lista para que se pueda utilizar en los demás procesos.
 
-### Carpeta `firmware`
+Para contar los espacios libres se utiliza:
 
-Contiene los archivos correspondientes a la primera etapa del proyecto, desarrollada para el ESP32.
+`def contar_libres(self):`
 
-- **`config.py`:** almacena la configuración de los pines y componentes.
-- **`main.py`:** coordina el funcionamiento del programa en el ESP32.
-- **`sensores.py`:** controla la lectura de los sensores ultrasónicos.
-- **`wifi.py`:** permite realizar la conexión a una red WiFi.
-- **`mqtt.py`:** gestiona la conexión y el envío de información mediante MQTT.
-- **`diagram.json`:** contiene la representación del circuito utilizado en la simulación.
+Aquí se recorre la lista de espacios y se revisa el estado de cada uno. La instrucción `sum()` permite sumar los resultados que cumplen la condición. Se utiliza `not` porque en este caso se quieren contar los espacios cuyo estado no sea ocupado.
 
-### Carpeta `docs`
+Para contar los espacios ocupados se utiliza:
 
-Contiene la documentación técnica del proyecto y los archivos relacionados con las evidencias y explicaciones del desarrollo.
+`def contar_ocupados(self):`
 
-### Archivo `README.md`
+Esta función realiza un proceso parecido, pero cuenta los espacios cuyo estado es verdadero. De esta manera, el programa puede mostrar cuántos lugares están libres y cuántos están ocupados sin tener que hacer el conteo manualmente.
 
-Presenta la información general del proyecto, su descripción, las tecnologías utilizadas y las indicaciones básicas para conocerlo y ejecutarlo.
+# Registro de los movimientos
 
----
+El archivo `historial.py` se utiliza para guardar los eventos que ocurren durante el funcionamiento del parqueadero. Por ejemplo, cuando un vehículo ingresa o sale de un espacio, se puede registrar el movimiento con su hora.
 
-## FUNCIONAMIENTO DEL CÓDIGO
+Al comienzo aparece:
 
-### Archivo `main.py`
+`from datetime import datetime`
 
-Es el archivo principal del programa. Se encarga de crear los sensores, los espacios, el historial y las alertas. También inicia la ventana gráfica y conecta todos los módulos.
+Esta instrucción permite utilizar la fecha y la hora del computador. En este proyecto se necesita para registrar el momento en que ocurre cada evento.
 
-### Archivo `sensores.py`
+Después se crea:
 
-Contiene la clase Sensor, que simula las distancias de los sensores. Comienza en 80 centímetros y cambia a 10 centímetros cuando se simula un espacio ocupado.
+`class Historial:`
 
-### Archivo `espacios.py`
+Esta clase se encarga de manejar los registros. Cuando se inicia, utiliza una lista vacía llamada `eventos`. Allí se van guardando los movimientos que ocurren.
 
-Contiene las clases Espacio y Parqueadero. Su función es identificar si cada espacio está libre u ocupado y contar cuántos espacios hay disponibles.
+La instrucción `self.eventos = []` es importante porque permite almacenar varios registros sin tener que crear una variable diferente para cada uno.
 
-### Archivo `historial.py`
+Luego aparece:
 
-Contiene la clase Historial, que registra los cambios realizados en el parqueadero junto con la hora en que ocurren. También permite consultar y eliminar los registros.
+`def agregar_evento(self, mensaje):`
 
-### Archivo `alertas.py`
+Esta función recibe un mensaje que explica lo que ocurrió. Primero obtiene la hora actual utilizando `datetime.now().strftime("%H:%M:%S")`. El formato permite mostrar la hora, los minutos y los segundos.
 
-Contiene la clase Alerta, encargada de revisar los espacios y mostrar mensajes cuando el parqueadero está lleno, libre o tiene espacios disponibles.
+Después se crea la variable `evento`, que une la hora con el mensaje recibido. Por ejemplo, puede quedar un registro como `10:30:15 - Espacio 1 ocupado`.
 
-### Archivo `interfaz.py`
+Con `self.eventos.append(evento)` se agrega ese registro a la lista. Finalmente, `return evento` devuelve el texto para que también pueda mostrarse en la ventana.
 
-Contiene la clase Interfaz, encargada de crear la ventana gráfica con Tkinter. Muestra los espacios, botones, contadores, alertas e historial. También permite cambiar los estados y limpiar los registros.
+Más adelante se encuentra:
 
-### Relación entre los módulos
+`def obtener_eventos(self):`
 
-Todos los módulos trabajan juntos. El archivo principal los conecta, los sensores simulan las distancias, los espacios determinan su estado y la interfaz muestra la información. El historial registra los cambios y las alertas informan sobre la disponibilidad del parqueadero.
+Esta función devuelve la lista completa de eventos utilizando `return self.eventos`. Así se puede consultar la información que se ha guardado.
 
----
+Por último aparece:
 
-## CÓMO UTILIZAR LA APLICACIÓN
+`def limpiar(self):`
 
-Para utilizar el Parqueadero Inteligente se deben seguir estos pasos:
+Esta parte se utiliza cuando se necesita borrar los registros almacenados. Para hacerlo se utiliza `self.eventos.clear()`, que elimina los elementos de la lista y la deja vacía para comenzar a guardar nuevos movimientos.
 
-### Abrir el proyecto
+# Mensajes de alerta
 
-Abrir la carpeta del proyecto en Visual Studio Code y verificar que se encuentren los archivos y carpetas necesarios.
+El archivo `alertas.py` contiene la clase `Alerta`. Su función es revisar cuántos espacios están ocupados y determinar qué mensaje debe mostrar el programa.
 
-### Ejecutar el programa
+El código comienza con:
 
-Abrir el archivo `main.py` y ejecutar el programa desde Visual Studio Code o desde la terminal utilizando el siguiente comando:
+`class Alerta:`
 
-```bash
-python main.py
-```
+Esta clase reúne la parte encargada de comprobar la situación del parqueadero.
 
-### Consultar los espacios
+Dentro de ella aparece:
 
-Al iniciar la aplicación aparecen los tres espacios en estado **LIBRE**, porque cada sensor comienza con una distancia simulada de 80 centímetros.
+`def verificar_parqueadero(self, espacios):`
 
-### Cambiar el estado de un espacio
+Esta función recibe la lista de espacios que administra la clase `Parqueadero`.
 
-Presionar el botón **Cambiar estado** del espacio que se desea modificar.
+Para conocer la cantidad de lugares ocupados se utiliza `sum()`, junto con un recorrido de los espacios. En cada uno se llama a `espacio.actualizar_estado()`. Si el resultado es verdadero, ese espacio se cuenta como ocupado.
 
-El sistema cambia su estado entre LIBRE y OCUPADO. También actualiza el color de la etiqueta y los contadores.
+Después se realizan tres comprobaciones.
 
-### Consultar las alertas
+La primera utiliza `if ocupados == len(espacios)`. Esto significa que el número de espacios ocupados es igual al total de espacios existentes. Cuando sucede, el programa devuelve el mensaje `ALERTA: Parqueadero lleno`.
 
-Observar el mensaje que aparece debajo de los contadores para conocer la disponibilidad general del parqueadero.
+La segunda condición comprueba si `ocupados == 0`. Si no hay ningún espacio ocupado, devuelve el mensaje `Todos los espacios estan libres`.
 
-### Consultar el historial
+Si ninguna de las dos condiciones anteriores se cumple, significa que hay algunos espacios ocupados y otros disponibles. Por eso se utiliza `return "Hay espacios disponibles"`.
 
-Cada vez que se cambia el estado de un espacio, aparece un nuevo registro con la hora del evento.
+Esta clase permite que el mensaje cambie dependiendo de la situación del parqueadero, sin tener que escribir las condiciones directamente en todos los elementos de la interfaz.
 
-### Limpiar el historial
+# Diseño de la ventana – interfaz.py
 
-Presionar el botón **Limpiar historial** para eliminar los eventos que aparecen en la lista.
+El archivo `interfaz.py` es una de las partes principales del proyecto porque contiene lo que aparece en la pantalla. Para crear la ventana y sus elementos se utiliza Tkinter.
 
----
+Al principio se encuentra:
 
-## PRUEBAS Y RESULTADOS
+`import tkinter as tk`
 
-Durante las pruebas se verificó el funcionamiento de los botones, los sensores simulados, los contadores, las alertas y el historial.
+Esta instrucción importa la biblioteca Tkinter y permite utilizarla con el nombre abreviado `tk`. Gracias a esto se pueden crear etiquetas, botones, marcos y listas.
 
-### Prueba de espacios libres
+Después se define:
 
-Al iniciar el programa, los tres espacios aparecen como LIBRE porque sus sensores comienzan con una distancia de 80 centímetros.
+`class Interfaz:`
 
-El contador muestra tres espacios libres y cero ocupados.
+Esta clase reúne los elementos gráficos y las acciones que puede realizar el usuario.
 
-### Prueba de ocupación
+En la inicialización aparece:
 
-Al presionar el botón **Cambiar estado** de un espacio, su distancia cambia a 10 centímetros.
+`def __init__(self, ventana, parqueadero, historial, alerta):`
 
-El sistema lo identifica como OCUPADO y cambia el color de su etiqueta a rojo.
+Esta parte recibe la ventana principal y los objetos que se necesitan para que la interfaz funcione. Estos son el parqueadero, el historial y las alertas.
 
-### Prueba de disponibilidad
+Las siguientes instrucciones guardan esos objetos:
 
-Cuando se modifican los estados de los espacios, los contadores muestran la cantidad actual de espacios libres y ocupados.
+`self.ventana = ventana`
 
-### Prueba de parqueadero lleno
+`self.parqueadero = parqueadero`
 
-Cuando los tres espacios se encuentran ocupados, el sistema muestra el mensaje **ALERTA: Parqueadero lleno**.
+`self.historial = historial`
 
-### Prueba del historial
+`self.alerta = alerta`
 
-Se verificó que cada cambio de estado genera un registro con la hora correspondiente.
+Esto permite que las diferentes funciones de la clase puedan utilizar la misma información.
 
-También se comprobó que el botón **Limpiar historial** elimina los registros de la lista.
+Después se configura la ventana con las instrucciones `self.ventana.title("Parqueadero Inteligente")`, `self.ventana.geometry("700x550")` y `self.ventana.configure(bg="#eeeeee")`.
 
----
+Con ellas se establece el título, el tamaño de 700 por 550 píxeles y el color de fondo.
 
-## EVOLUCIÓN Y MEJORAS DEL PROYECTO
+Luego se llaman dos funciones: `self.crear_elementos()` y `self.actualizar()`. La primera construye los elementos gráficos y la segunda muestra los estados iniciales del parqueadero.
 
-El proyecto Parqueadero Inteligente ha pasado por diferentes etapas de desarrollo.
+## Elementos que aparecen en pantalla
 
-### Primera etapa: Sistema con ESP32
+La función `crear_elementos(self)` reúne los componentes que se muestran en la ventana.
 
-Se trabajó con un ESP32, sensores ultrasónicos HC-SR04, conexión WiFi y comunicación MQTT. Para realizar las pruebas se utilizó el simulador Wokwi.
+Primero se crea una etiqueta con `tk.Label()`. Esta etiqueta muestra el título PARQUEADERO INTELIGENTE. Se configura el tamaño de la letra, el tipo de fuente y el color de fondo.
 
-### Segunda etapa: Aplicación de escritorio
+Para organizar los espacios se utiliza:
 
-Posteriormente, se desarrolló una aplicación en Python utilizando Tkinter, con el objetivo de representar el funcionamiento del parqueadero mediante una interfaz gráfica.
+`self.etiquetas = []`
 
-### Organización y mejoras
+Esta lista sirve para guardar las etiquetas que mostrarán el estado de cada lugar.
 
-Durante el desarrollo se organizó el código mediante clases y módulos independientes, separando la interfaz gráfica, los sensores simulados, los espacios, el historial y las alertas.
+Después aparece un ciclo `for` que recorre los espacios del parqueadero. Esto permite crear los elementos gráficos automáticamente para cada espacio, sin repetir el mismo código tres veces.
 
-También se agregaron las siguientes funciones:
+Dentro del ciclo se utiliza `tk.Frame()` para crear un marco. Cada marco representa visualmente un espacio y permite organizar los elementos que se encuentran dentro de él.
 
-- Contadores de espacios libres y ocupados.
-- Mensajes de alerta.
-- Registro de eventos con la hora.
-- Opción para limpiar el historial.
+También se crea una etiqueta con `tk.Label()`, donde se mostrará si el espacio está libre u ocupado. La etiqueta se agrega a la lista mediante `self.etiquetas.append(etiqueta)`.
 
-Estas mejoras permiten que el proyecto sea más organizado, fácil de comprender y preparado para futuras modificaciones.
+Luego se crea un botón con `tk.Button()`. El texto que aparece es `Cambiar estado`. Su función se conecta con `self.cambiar_espacio(e)` mediante `command`.
 
----
+En esta parte se utiliza `lambda e=espacio` para que cada botón quede relacionado con el espacio correspondiente. Así, al presionar un botón, se modifica el lugar correcto y no otro diferente.
 
-## CONCLUSIONES
+Después se crea el contador, que inicialmente tiene un texto vacío porque sus valores se actualizan más adelante.
 
-El desarrollo del proyecto Parqueadero Inteligente permitió aplicar conocimientos de Python, creación de interfaces gráficas y programación orientada a objetos. Se construyó una aplicación que simula el control de tres espacios de estacionamiento, mostrando su estado, la disponibilidad y el historial de los cambios realizados.
-La organización del código mediante clases y módulos permitió separar las funciones del programa y facilitar su mantenimiento.
-Además, el proyecto permitió comprender cómo se puede representar mediante software un sistema que, en una aplicación real, podría utilizar sensores físicos para detectar vehículos.
+También se crea `self.mensaje`, que sirve para mostrar las alertas del parqueadero.
 
-### Mejora futura
+Para el historial se utiliza otra etiqueta con el texto `Historial de eventos` y una lista gráfica creada con `tk.Listbox()`. Esta lista permite mostrar los movimientos que se van registrando.
 
-Como mejora futura, se podría conectar la aplicación de escritorio con el ESP32 para recibir directamente los datos de los sensores mediante comunicación MQTT, reemplazando las distancias simuladas por datos reales.
+Finalmente se crea el botón `Limpiar historial`. Su acción está conectada con `self.limpiar_historial`, de manera que al presionarlo se borran los registros.
+
+## Cambios de ocupación desde los botones
+
+Cuando el usuario presiona el botón de un espacio, se ejecuta `cambiar_espacio(self, espacio)`.
+
+Esta función recibe el espacio que se quiere modificar. Primero utiliza `espacio.cambiar_estado()` y guarda el resultado en la variable `estado`.
+
+Después se utiliza una condición `if`. Si el resultado es verdadero, se prepara un mensaje indicando que el espacio quedó ocupado. En caso contrario, se prepara un mensaje indicando que quedó libre.
+
+El mensaje se guarda en el historial utilizando `self.historial.agregar_evento(mensaje)`. El resultado se almacena en la variable `evento`.
+
+Luego se utiliza `self.lista.insert(tk.END, evento)` para agregar el nuevo registro al final de la lista que aparece en la ventana.
+
+Al terminar, se llama a `self.actualizar()` para que los colores, los contadores y las alertas muestren la información nueva.
+
+## Actualización de la información
+
+La función `actualizar(self)` se encarga de mantener la ventana al día.
+
+Primero utiliza un ciclo `for` para recorrer los espacios del parqueadero. También utiliza `enumerate()` para obtener la posición de cada elemento dentro de la lista.
+
+En cada recorrido se consulta el estado del espacio mediante `espacio.actualizar_estado()`.
+
+Si está ocupado, se prepara el texto correspondiente y se utiliza el color rojo. Si está libre, se utiliza el color verde.
+
+Después, mediante `self.etiquetas[i].config(text=texto, fg=color)`, se cambia lo que aparece en la etiqueta correspondiente. Esto permite que el usuario identifique fácilmente el estado de cada lugar.
+
+A continuación se llaman las funciones `contar_libres()` y `contar_ocupados()` de la clase `Parqueadero`. Los resultados se guardan en las variables `libres` y `ocupados`.
+
+Con estos valores se actualiza el contador de la ventana mediante `self.contador.config()`. De esta manera, cada vez que cambia un espacio, también cambia la cantidad de lugares disponibles y ocupados.
+
+Después se consulta la clase `Alerta` mediante `self.alerta.verificar_parqueadero(self.parqueadero.espacios)`. El mensaje que devuelve se guarda en la variable `mensaje` y se muestra en pantalla utilizando `self.mensaje.config(text=mensaje)`.
+
+Al final aparece:
+
+`self.ventana.after(2000, self.actualizar)`
+
+Esta instrucción hace que la función se vuelva a ejecutar después de 2000 milisegundos, es decir, cada dos segundos. Así se revisa periódicamente el estado del parqueadero sin tener que cerrar y abrir la ventana.
+
+## Limpieza del historial desde la ventana
+
+Cuando el usuario presiona el botón para limpiar el historial, se ejecuta `limpiar_historial(self)`.
+
+Dentro de esta función se utiliza `self.historial.limpiar()` para borrar los eventos que están guardados en la clase Historial.
+
+Después se utiliza `self.lista.delete(0, tk.END)`. Esta instrucción elimina los elementos que aparecen en la lista gráfica, desde el primero hasta el último.
+
+Se necesitan las dos instrucciones porque una limpia los registros guardados y la otra limpia lo que se muestra en la ventana. Así, el historial queda vacío tanto en la parte interna del programa como en la pantalla.
+
+# Inicio del programa – main.py
+
+El archivo `main.py` es el encargado de poner en funcionamiento todo el proyecto. Desde aquí se importan las clases de los demás archivos y se crean los objetos necesarios.
+
+Al comienzo se encuentra:
+
+`import tkinter as tk`
+
+Se importa Tkinter porque se necesita crear la ventana principal del programa.
+
+Después aparecen las importaciones de las clases:
+
+`from sensores import Sensor`
+
+`from espacios import Espacio, Parqueadero`
+
+`from historial import Historial`
+
+`from alertas import Alerta`
+
+`from interfaz import Interfaz`
+
+Cada instrucción permite utilizar una clase que se encuentra guardada en otro archivo. Esto demuestra cómo se conectan los diferentes módulos del proyecto.
+
+Luego se crea la función:
+
+`def iniciar_programa():`
+
+Esta función reúne las instrucciones necesarias para iniciar el sistema.
+
+Primero se utiliza `ventana = tk.Tk()` para crear la ventana principal. Esta es la ventana que después recibe todos los elementos gráficos.
+
+A continuación se crean los tres sensores:
+
+`sensor1 = Sensor(1)`
+
+`sensor2 = Sensor(2)`
+
+`sensor3 = Sensor(3)`
+
+Cada uno recibe un número para poder identificarlo.
+
+Después se crean los tres espacios y se relaciona cada uno con su sensor:
+
+`espacio1 = Espacio(1, sensor1)`
+
+`espacio2 = Espacio(2, sensor2)`
+
+`espacio3 = Espacio(3, sensor3)`
+
+De esta manera, cada espacio tiene su propio sensor y puede consultar su distancia para determinar si está libre u ocupado.
+
+Luego se crea el objeto del parqueadero:
+
+`parqueadero = Parqueadero([espacio1, espacio2, espacio3])`
+
+Aquí se envía una lista con los tres espacios. Así la clase Parqueadero puede administrarlos y realizar los conteos.
+
+También se crean los objetos que manejan los registros y las alertas:
+
+`historial = Historial()`
+
+`alerta = Alerta()`
+
+Finalmente se conectan todos los elementos con la interfaz:
+
+`Interfaz(ventana, parqueadero, historial, alerta)`
+
+Con esta instrucción se crea la ventana y se envían los objetos que necesita para funcionar.
+
+Para mantener la ventana abierta se utiliza:
+
+`ventana.mainloop()`
+
+Esta instrucción inicia el ciclo principal de Tkinter. Permite que la ventana permanezca abierta y responda a las acciones del usuario, como presionar los botones.
+
+Al final del archivo aparece:
+
+`if __name__ == "__main__":`
+
+`iniciar_programa()`
+
+Esta condición permite ejecutar la función de inicio cuando el archivo `main.py` se ejecuta directamente. De esta manera, el programa comienza desde un solo punto y se evita iniciar automáticamente cuando el archivo se importa desde otro módulo.
+
+# Relación entre los archivos
+
+Aunque el proyecto está dividido en varios archivos, todos trabajan juntos.
+
+Primero, `main.py` crea los sensores, los espacios y los objetos necesarios para iniciar el sistema. Después, la clase `Interfaz` utiliza esos objetos para construir la ventana.
+
+Cuando el usuario presiona el botón de un espacio, la interfaz llama a la clase `Espacio`. Esta se comunica con `Sensor` para cambiar la distancia y comprobar el estado.
+
+Después, el cambio se registra en `Historial` y se actualizan los contadores y los mensajes mediante las clases `Parqueadero` y `Alerta`.
+
+Finalmente, la información aparece en la ventana creada con Tkinter.
+
+Esta organización permite que cada clase tenga una tarea definida y que el programa pueda mantenerse y modificarse con mayor facilidad.
+
+# Pruebas realizadas
+
+Durante el desarrollo se puede comprobar el funcionamiento del sistema mediante las siguientes pruebas:
+
+- Al iniciar el programa, los tres espacios deben aparecer como libres.
+- Al presionar el botón de un espacio, debe cambiar a ocupado.
+- Al presionar nuevamente el mismo botón, debe volver a aparecer como libre.
+- El contador debe cambiar según la cantidad de espacios libres y ocupados.
+- Cuando todos los espacios están ocupados, debe aparecer el mensaje de parqueadero lleno.
+- Cuando todos están libres, debe aparecer el mensaje correspondiente.
+- Cada cambio debe quedar registrado en el historial con su hora.
+- Al presionar el botón para limpiar el historial, los registros deben desaparecer de la lista.
+
+# Conclusión
+
+Con el desarrollo de este proyecto se logró construir una simulación de un parqueadero inteligente utilizando Python y Tkinter. Se trabajó con clases y archivos independientes para organizar mejor el código y facilitar su comprensión.
+
+Durante el desarrollo se utilizaron variables, condiciones, ciclos, listas, funciones y objetos. También se aprendió a conectar diferentes clases para que trabajaran juntas dentro de un mismo programa.
+
+Una parte importante fue conseguir que el estado de los espacios se actualizara automáticamente y que la ventana mostrara los cambios realizados. Además, se agregó el historial para guardar los movimientos y las alertas para informar sobre la disponibilidad del parqueadero.
+
+El resultado es un programa que permite simular la entrada y salida de vehículos, controlar tres espacios y visualizar la información de una manera sencilla.
