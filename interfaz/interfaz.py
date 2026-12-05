@@ -5,6 +5,7 @@ import tkinter as tk
 class Interfaz:
 
     def __init__(self, ventana, parqueadero, historial, alerta, conexion):
+
         self.ventana = ventana
         self.parqueadero = parqueadero
         self.historial = historial
@@ -14,8 +15,9 @@ class Interfaz:
         self.estados_anteriores = {}
 
         self.ventana.title("Parqueadero Inteligente")
-        self.ventana.geometry("700x600")
+        self.ventana.geometry("700x680")
         self.ventana.configure(bg="#eeeeee")
+        self.ventana.resizable(False, False)
 
         self.crear_elementos()
         self.actualizar()
@@ -29,7 +31,7 @@ class Interfaz:
             font=("Arial", 18, "bold"),
             bg="#eeeeee"
         )
-        titulo.pack(pady=15)
+        titulo.pack(pady=10)
 
         self.conexion_texto = tk.Label(
             self.ventana,
@@ -37,7 +39,7 @@ class Interfaz:
             font=("Arial", 11, "bold"),
             bg="#eeeeee"
         )
-        self.conexion_texto.pack(pady=5)
+        self.conexion_texto.pack(pady=4)
 
         self.etiquetas = []
 
@@ -47,9 +49,9 @@ class Interfaz:
                 self.ventana,
                 bg="white",
                 padx=15,
-                pady=10
+                pady=8
             )
-            marco.pack(pady=8, padx=30, fill="x")
+            marco.pack(pady=5, padx=30, fill="x")
 
             etiqueta = tk.Label(
                 marco,
@@ -66,7 +68,7 @@ class Interfaz:
             text="Solicitar actualizacion",
             command=self.solicitar_actualizacion
         )
-        self.boton_actualizar.pack(pady=10)
+        self.boton_actualizar.pack(pady=7)
 
         self.contador = tk.Label(
             self.ventana,
@@ -74,7 +76,7 @@ class Interfaz:
             font=("Arial", 12),
             bg="#eeeeee"
         )
-        self.contador.pack(pady=10)
+        self.contador.pack(pady=6)
 
         self.mensaje = tk.Label(
             self.ventana,
@@ -82,38 +84,42 @@ class Interfaz:
             font=("Arial", 12, "bold"),
             bg="#eeeeee"
         )
-        self.mensaje.pack(pady=5)
+        self.mensaje.pack(pady=4)
 
         tk.Label(
             self.ventana,
             text="Historial de eventos",
             font=("Arial", 12, "bold"),
             bg="#eeeeee"
-        ).pack(pady=5)
+        ).pack(pady=4)
 
         self.lista = tk.Listbox(
             self.ventana,
             width=75,
-            height=8
+            height=7
         )
-        self.lista.pack(pady=5)
+        self.lista.pack(pady=4)
 
-        tk.Button(
+        self.boton_limpiar = tk.Button(
             self.ventana,
             text="Limpiar historial",
             command=self.limpiar_historial
-        ).pack(pady=8)
+        )
+        self.boton_limpiar.pack(pady=8)
 
     # Solicitar una nueva lectura a la ESP32
     def solicitar_actualizacion(self):
 
         if self.conexion.enviar_comando("solicitar_estado"):
+
             evento = self.historial.agregar_evento(
                 "Solicitud de actualizacion enviada a la ESP32"
             )
+
             self.lista.insert(tk.END, evento)
 
         else:
+
             self.mensaje.config(
                 text="No se pudo enviar la solicitud"
             )
@@ -136,12 +142,14 @@ class Interfaz:
                 if self.estados_anteriores.get(tema) != estado:
 
                     if estado in ["OCUPADO", "DISPONIBLE"]:
+
                         mensaje = (
                             "Espacio " + str(espacio.numero)
                             + ": " + estado
                         )
 
                         evento = self.historial.agregar_evento(mensaje)
+
                         self.lista.insert(tk.END, evento)
 
                     self.estados_anteriores[tema] = estado
@@ -152,11 +160,14 @@ class Interfaz:
         self.recibir_datos()
 
         if self.conexion.conectado:
+
             self.conexion_texto.config(
                 text="Conexion MQTT: CONECTADA",
                 fg="green"
             )
+
         else:
+
             self.conexion_texto.config(
                 text="Conexion MQTT: DESCONECTADA",
                 fg="red"
@@ -168,18 +179,22 @@ class Interfaz:
             distancia = espacio.sensor.leer_distancia()
 
             if ocupado is True:
+
                 texto = f"Espacio {espacio.numero}: OCUPADO"
                 color = "red"
 
             elif ocupado is False:
+
                 texto = f"Espacio {espacio.numero}: LIBRE"
                 color = "green"
 
             else:
+
                 texto = f"Espacio {espacio.numero}: SIN LECTURA"
                 color = "gray"
 
             if distancia is not None:
+
                 texto += f" | {distancia} cm"
 
             self.etiquetas[i].config(
@@ -206,4 +221,5 @@ class Interfaz:
     def limpiar_historial(self):
 
         self.historial.limpiar()
+
         self.lista.delete(0, tk.END)

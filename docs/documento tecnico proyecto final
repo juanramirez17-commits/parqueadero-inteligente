@@ -1,27 +1,29 @@
 # DOCUMENTO TÉCNICO
-# PROYECTO FINAL – PARQUEADERO INTELIGENTE
 
-**Proyecto:** Parqueadero Inteligente  
-**Lenguajes de programación:** Python y MicroPython  
-**Biblioteca gráfica:** Tkinter  
-**Microcontrolador:** ESP32  
-**Comunicación:** WiFi y MQTT  
-**Entorno de desarrollo:** Visual Studio Code  
-**Simulador:** Wokwi  
-**Autor:** Juan Esteban Ramírez Ramírez  
+# PROYECTO FINAL: PARQUEADERO INTELIGENTE
+
+**Estudiante:** Juan Esteban Ramírez Ramírez  
 **Asignatura:** Programación II  
-**Grupo:** 105
+**Grupo:** 105  
+**Lenguajes utilizados:** Python y MicroPython  
+**Entorno de desarrollo:** Visual Studio Code y Wokwi  
+**Sistema de comunicación:** WiFi y MQTT
 
 ---
 
 # INTRODUCCIÓN
 
-El Proyecto Final llamado Parqueadero Inteligente consiste en el desarrollo de un sistema que permite supervisar tres espacios de estacionamiento mediante sensores ultrasónicos conectados a una ESP32 y una aplicación de escritorio desarrollada en Python.
-El sistema utiliza tres sensores ultrasónicos HC-SR04 para detectar la presencia de vehículos. La información obtenida por los sensores es procesada por la ESP32 y enviada mediante conexión WiFi utilizando el protocolo de comunicación MQTT.
-Por otra parte, se desarrolló una interfaz gráfica con Python y Tkinter que recibe los datos enviados por la ESP32. Esta aplicación permite visualizar si cada espacio se encuentra libre u ocupado, consultar las distancias registradas, observar los contadores, recibir alertas y revisar el historial de eventos.
-Para realizar las pruebas del circuito se utilizó Wokwi, una plataforma que permite simular el funcionamiento de la ESP32 y los sensores ultrasónicos.
-El código de la aplicación está organizado mediante programación modular y orientada a objetos. Esto permite separar las responsabilidades del sistema en diferentes archivos y clases, facilitando su comprensión, mantenimiento y futuras modificaciones.
-Este Proyecto Final representa la integración de los desarrollos realizados durante los parciales anteriores, logrando la comunicación entre el sistema electrónico y la aplicación de escritorio.
+El proyecto Parqueadero Inteligente consiste en desarrollar un sistema que permita supervisar la disponibilidad de los espacios de un parqueadero mediante sensores ultrasónicos, una tarjeta ESP32 y una aplicación gráfica creada en Python.
+
+El propósito principal es facilitar el control de los espacios disponibles y ocupados, evitando que sea necesario revisar manualmente cada lugar.
+
+Para conseguirlo, se utilizan tres sensores ultrasónicos HC-SR04, que permiten detectar la presencia de vehículos mediante la medición de distancias.
+
+La ESP32 recibe las mediciones de los sensores y se encarga de transmitir la información mediante una conexión WiFi utilizando el protocolo MQTT. Posteriormente, una aplicación desarrollada en Python recibe esos datos, los procesa y los muestra en una interfaz gráfica construida con Tkinter.
+
+El proyecto integra dos partes principales: el sistema físico simulado mediante Wokwi y el programa de escritorio que permite visualizar la información. Ambas partes trabajan en conjunto para mostrar el estado de los espacios y facilitar la supervisión del parqueadero.
+
+Durante el desarrollo se organizaron los archivos por módulos y clases, con el propósito de mantener el código ordenado, facilitar su comprensión y permitir que cada parte del sistema tenga una responsabilidad específica.
 
 ---
 
@@ -29,357 +31,556 @@ Este Proyecto Final representa la integración de los desarrollos realizados dur
 
 ## Objetivo general
 
-Desarrollar un sistema de parqueadero inteligente que permita supervisar tres espacios de estacionamiento mediante una ESP32, sensores ultrasónicos y una aplicación gráfica en Python, utilizando comunicación MQTT para transmitir y visualizar la información.
+Desarrollar un sistema de parqueadero inteligente que permita detectar y visualizar el estado de tres espacios mediante sensores ultrasónicos, una ESP32 y una aplicación gráfica en Python, utilizando comunicación WiFi y MQTT para el intercambio de información.
 
 ## Objetivos específicos
 
-- Implementar el funcionamiento de tres sensores ultrasónicos HC-SR04 conectados a una ESP32.
-- Utilizar WiFi para establecer la comunicación del sistema.
-- Implementar el protocolo MQTT para enviar y recibir información.
-- Desarrollar una aplicación de escritorio utilizando Python y Tkinter.
-- Organizar el programa mediante clases y módulos independientes.
-- Mostrar el estado de cada espacio, indicando si está libre u ocupado.
-- Visualizar las distancias recibidas desde los sensores.
-- Implementar contadores de espacios libres y ocupados.
-- Incorporar alertas sobre la disponibilidad del parqueadero.
-- Registrar los cambios de estado en un historial con la hora correspondiente.
-- Permitir solicitar actualizaciones de información desde la interfaz.
-- Realizar pruebas de funcionamiento utilizando Wokwi.
+- Implementar la lectura de distancia mediante tres sensores ultrasónicos HC-SR04.
+- Utilizar la tarjeta ESP32 para procesar las mediciones de los sensores.
+- Establecer una conexión WiFi para permitir la comunicación del sistema.
+- Implementar el protocolo MQTT para transmitir información entre la ESP32 y Python.
+- Desarrollar una aplicación gráfica utilizando la biblioteca Tkinter.
+- Organizar el programa mediante módulos y clases.
+- Mostrar el estado de los espacios como libres u ocupados.
+- Incorporar un historial de eventos y mensajes relacionados con la disponibilidad.
+- Realizar pruebas de funcionamiento utilizando el simulador Wokwi.
 
 ---
 
-# DESCRIPCIÓN GENERAL DEL PROYECTO
+# DESCRIPCIÓN GENERAL DEL SISTEMA
 
-El sistema está compuesto por dos partes principales: el sistema electrónico desarrollado con ESP32 y la aplicación de escritorio desarrollada en Python. La ESP32 se encarga de obtener las lecturas de los sensores ultrasónicos y enviar la información mediante MQTT.
-La aplicación de escritorio recibe esos datos y actualiza la información que aparece en la ventana.
+El Parqueadero Inteligente está compuesto por una parte encargada de detectar los vehículos y otra encargada de mostrar la información al usuario.
+
+La primera parte utiliza una ESP32 conectada a tres sensores ultrasónicos. Cada sensor se encarga de medir la distancia correspondiente a uno de los espacios del parqueadero. A partir de estas mediciones, el sistema puede determinar si un espacio se encuentra libre u ocupado.
+
+La segunda parte corresponde a la aplicación de escritorio desarrollada en Python. Esta aplicación recibe la información mediante MQTT, actualiza los datos de los espacios y los presenta en una ventana gráfica.
+
+La comunicación entre ambas partes permite que los cambios detectados por los sensores puedan visualizarse en el programa de escritorio.
 
 ## Funcionamiento de los sensores
 
-El proyecto utiliza tres sensores ultrasónicos HC-SR04, cada uno asociado a un espacio del parqueadero.
-Los sensores miden la distancia y el sistema utiliza esa información para determinar si hay un vehículo.
-La información recibida incluye el estado del espacio y la distancia registrada.
+Los sensores ultrasónicos HC-SR04 permiten medir la distancia entre el sensor y un objeto.
 
-Los estados utilizados por la aplicación son:
+Su funcionamiento se basa en emitir una señal ultrasónica y medir el tiempo que tarda en regresar después de rebotar contra una superficie.
 
-- **OCUPADO:** indica que se detectó un vehículo.
-- **DISPONIBLE:** indica que el espacio está libre.
-- **SIN LECTURA:** indica que todavía no se ha recibido información válida.
+Cada sensor está relacionado con un espacio del parqueadero: el sensor 1 corresponde al espacio 1, el sensor 2 al espacio 2 y el sensor 3 al espacio 3.
 
-## Comunicación entre la ESP32 y Python
+Cuando un vehículo se encuentra dentro del espacio de detección, el sensor registra una distancia menor. Cuando no hay un vehículo, la distancia registrada es mayor. El programa utiliza estas mediciones para determinar la disponibilidad de cada espacio.
 
-La comunicación se realiza mediante el protocolo MQTT.
+El valor exacto que se utiliza como límite para distinguir entre libre y ocupado depende de la configuración implementada en el firmware.
 
-La ESP32 se conecta a una red WiFi y posteriormente se comunica con un servidor MQTT.
+## Funcionamiento de la ESP32
 
-Los datos de cada espacio se publican en los siguientes temas:
+La ESP32 es la tarjeta encargada de coordinar la lectura de los sensores y la comunicación con el servidor MQTT. Para realizar estas tareas utiliza MicroPython.
+
+El programa de la tarjeta configura los pines, obtiene las mediciones de distancia, establece la conexión WiFi y utiliza MQTT para enviar los datos. De esta manera, la ESP32 funciona como el enlace entre los sensores y la aplicación de escritorio.
+
+## Comunicación mediante MQTT
+
+MQTT es un protocolo de comunicación que permite intercambiar mensajes entre diferentes dispositivos mediante un servidor intermediario llamado broker.
+
+En este proyecto, la ESP32 publica información sobre los espacios del parqueadero y Python se suscribe a los temas correspondientes para recibirla. También existe un tema destinado a los comandos, mediante el cual la aplicación puede enviar instrucciones a la ESP32, como solicitar una actualización del estado.
+
+Los temas utilizados en el código de conexión de Python son:
 
 - `parqueadero/espacio1`
 - `parqueadero/espacio2`
 - `parqueadero/espacio3`
+- `parqueadero/estado_general`
+- `parqueadero/comandos`
 
-La aplicación de Python se suscribe a estos temas para recibir la información.
-
-También existe un tema llamado `parqueadero/comandos`, utilizado para enviar solicitudes desde la aplicación hacia la ESP32.
-
-Cuando el usuario presiona el botón **Solicitar actualización**, la aplicación envía el comando `solicitar_estado`.
-
-De esta manera, los dos sistemas pueden intercambiar información mediante MQTT.
+Estos nombres permiten organizar la información que se intercambia entre los dos programas.
 
 ---
 
-# SECCIONES PRINCIPALES DE LA APLICACIÓN
+# ARQUITECTURA Y ORGANIZACIÓN DEL PROYECTO
 
-La interfaz gráfica cuenta con diferentes elementos que permiten consultar el funcionamiento del parqueadero.
+El proyecto está dividido en diferentes archivos para evitar que todas las instrucciones estén concentradas en un solo programa. Cada módulo tiene una responsabilidad y se comunica con los demás cuando necesita utilizar sus funciones o información.
 
-- **Título principal:** identifica el sistema como Parqueadero Inteligente.
-- **Estado de conexión MQTT:** muestra si la aplicación está conectada o desconectada del servidor.
-- **Control de espacios:** muestra los tres espacios y su estado actual.
-- **Distancia:** permite visualizar la distancia recibida de cada sensor.
-- **Botón Solicitar actualización:** envía una solicitud de información a la ESP32.
-- **Contador de disponibilidad:** muestra la cantidad de espacios libres y ocupados.
-- **Sección de alertas:** presenta mensajes según la situación del parqueadero.
-- **Historial de eventos:** registra los cambios de estado junto con la hora.
-- **Botón Limpiar historial:** permite eliminar los eventos registrados en la lista.
+## Programa principal de Python
 
-La interfaz consulta y actualiza la información aproximadamente cada segundo.
+El archivo `main.py` se encarga de iniciar la aplicación y organizar los diferentes componentes. Desde este archivo se preparan los objetos necesarios para trabajar con los sensores, los espacios, el historial, las alertas, la comunicación MQTT y la interfaz gráfica.
 
----
+Su función es coordinar el funcionamiento general del programa.
 
-# TECNOLOGÍAS Y HERRAMIENTAS UTILIZADAS
+## Módulo de conexión MQTT
 
-## Python
+El archivo `conexion_mqtt.py` contiene la clase `ConexionMQTT`, encargada de establecer la conexión con el broker, recibir mensajes de la ESP32 y publicar comandos.
 
-Es el lenguaje utilizado para desarrollar la aplicación de escritorio. Se encarga de recibir los datos MQTT, procesar la información y actualizar los elementos de la interfaz gráfica.
-
-## MicroPython
-
-Se utiliza para programar la ESP32 y controlar el funcionamiento de los sensores ultrasónicos y la comunicación WiFi y MQTT.
-
-## Tkinter
-
-Es la biblioteca utilizada para construir la interfaz gráfica. Permite crear ventanas, botones, etiquetas y listas para mostrar la información del parqueadero.
-
-## ESP32
-
-Es el microcontrolador encargado de procesar las lecturas de los tres sensores ultrasónicos y transmitir la información mediante WiFi y MQTT.
-
-## Sensores ultrasónicos HC-SR04
-
-Son los dispositivos encargados de medir las distancias para detectar la presencia de vehículos en los espacios del parqueadero.
-
-## Wokwi
-
-Es la plataforma de simulación utilizada para representar el circuito electrónico y realizar pruebas con la ESP32 y los sensores.
-
-## WiFi
-
-Permite que la ESP32 se conecte a una red para comunicarse con el servidor MQTT.
-
-## MQTT
-
-Es el protocolo utilizado para intercambiar información entre la ESP32 y la aplicación de escritorio.
-
-## Visual Studio Code
-
-Es el entorno utilizado para escribir, organizar y ejecutar los archivos del proyecto.
-
-## Git y GitHub
-
-Git permite llevar un registro de los cambios realizados durante el desarrollo. GitHub se utiliza para almacenar el proyecto y mostrar su evolución.
-
----
-
-# ESTRUCTURA DE CARPETAS Y ARCHIVOS
-
-El proyecto está organizado en diferentes carpetas y archivos para separar las funciones del sistema.
-
-## Archivo principal: main.py
-
-Es el archivo que inicia la aplicación de escritorio.
-Se encarga de crear los sensores, los espacios, el parqueadero, el historial, las alertas y la conexión MQTT.
-También inicia la ventana principal y conecta los diferentes módulos.
-
-## Archivo conexion_mqtt.py
-
-Contiene la clase `ConexionMQTT`.
-
-Se encarga de establecer la conexión con el servidor MQTT, suscribirse a los temas del parqueadero, recibir los mensajes enviados por la ESP32 y enviar comandos desde Python.
+Este módulo evita que la lógica de comunicación tenga que escribirse directamente dentro de la interfaz gráfica.
 
 ## Carpeta modelo
 
-Contiene las clases encargadas de administrar la información y la lógica del parqueadero.
+La carpeta `modelo` contiene los archivos encargados de representar y administrar la información del parqueadero:
 
-- **sensores.py:** contiene la clase `Sensor`, que guarda y consulta los datos recibidos de cada sensor.
-- **espacios.py:** contiene las clases `Espacio` y `Parqueadero`, que permiten determinar los estados y contar los espacios libres y ocupados.
-- **historial.py:** contiene la clase `Historial`, encargada de registrar los eventos con su hora.
-- **alertas.py:** contiene la clase `Alerta`, que verifica las condiciones generales del parqueadero y genera mensajes.
+- `sensores.py`: contiene la clase encargada de manejar la información relacionada con los sensores.
+- `espacios.py`: contiene las clases que representan los espacios y el parqueadero, incluyendo el control de disponibilidad.
+- `historial.py`: administra los eventos registrados durante el funcionamiento.
+- `alertas.py`: contiene la lógica para generar mensajes relacionados con la disponibilidad del parqueadero.
 
 ## Carpeta interfaz
 
-Contiene el archivo `interfaz.py`, donde se encuentra la clase `Interfaz`.
+La carpeta `interfaz` contiene los archivos relacionados con la presentación gráfica del sistema.
 
-Este módulo construye la ventana gráfica con Tkinter, recibe los datos disponibles de MQTT, actualiza los estados de los espacios, muestra los contadores, las alertas y el historial.
+El archivo `interfaz.py` contiene la clase que coordina la ventana y la comunicación con los demás módulos.
 
-También permite solicitar actualizaciones y limpiar el historial.
+La organización de las vistas permite separar la pantalla principal, las estadísticas, el historial y la información de conexión, evitando concentrar toda la presentación en un único archivo.
 
 ## Carpeta firmware
 
-Contiene los archivos correspondientes al programa desarrollado para la ESP32.
+La carpeta `firmware` contiene los archivos que se ejecutan en la ESP32 mediante MicroPython:
 
-- **config.py:** almacena la configuración de los pines y componentes.
-- **main.py:** coordina el funcionamiento del sistema electrónico.
-- **sensores.py:** controla las lecturas de los sensores ultrasónicos.
-- **wifi.py:** permite establecer la conexión WiFi.
-- **mqtt.py:** administra la comunicación MQTT.
-- **diagram.json:** contiene la representación del circuito utilizado en Wokwi.
+- `main.py`: coordina el funcionamiento general de la tarjeta.
+- `config.py`: contiene la configuración de los pines y componentes.
+- `sensores.py`: se encarga de realizar las lecturas de los sensores ultrasónicos.
+- `wifi.py`: contiene las instrucciones para establecer la conexión inalámbrica.
+- `mqtt.py`: administra la comunicación MQTT de la ESP32.
+- `diagram.json`: contiene la descripción del circuito utilizado en Wokwi.
 
-## Carpeta docs
+## Carpeta docs y archivo README.md
 
-Contiene la documentación técnica y las evidencias del desarrollo del proyecto.
+La carpeta `docs` se utiliza para guardar la documentación técnica del proyecto y los documentos relacionados con su desarrollo.
 
-## Archivo README.md
-
-Contiene la descripción general del Proyecto Final, las tecnologías utilizadas, la evolución del sistema y las instrucciones básicas para ejecutarlo.
+El archivo `README.md` presenta una descripción general del proyecto, sus características, las tecnologías utilizadas y su organización.
 
 ---
 
-# FUNCIONAMIENTO DEL CÓDIGO
+# EXPLICACIÓN DETALLADA DEL CÓDIGO
 
-## Archivo main.py
+## Archivo conexion_mqtt.py – Conexión y comunicación MQTT
 
-Es el punto de inicio de la aplicación de escritorio.
+Este archivo se encarga de establecer la comunicación entre la aplicación desarrollada en Python y la tarjeta ESP32 mediante el protocolo MQTT.
 
-Crea tres objetos de tipo `Sensor`, uno para cada espacio. Después crea los objetos `Espacio` y el objeto `Parqueadero`.
+Su función es recibir los datos que envía la ESP32 sobre los espacios del parqueadero y permitir que la aplicación envíe comandos para solicitar información.
 
-También crea el historial, las alertas y la conexión MQTT.Finalmente, inicia la interfaz gráfica y mantiene funcionando la aplicación.
+### Importación de bibliotecas
 
-## Archivo conexion_mqtt.py
+Al comienzo del archivo se encuentran las instrucciones `import json` e `import paho.mqtt.client as mqtt`.
 
-Contiene la clase `ConexionMQTT`.
+La biblioteca `json` permite convertir los mensajes recibidos en formato JSON a estructuras que Python puede manejar. También permite convertir la información de Python a JSON para enviarla mediante MQTT.
 
-Esta clase permite conectar Python con el servidor MQTT, recibir los mensajes de los sensores y guardar la información recibida para que la interfaz pueda consultarla.
+La biblioteca `paho.mqtt.client` proporciona las herramientas necesarias para conectarse al servidor MQTT, suscribirse a temas y publicar mensajes. En el programa se utiliza el nombre `mqtt` para acceder a sus funciones.
 
-También permite enviar el comando `solicitar_estado` cuando el usuario solicita una actualización.
+### Configuración del servidor y los temas
 
-## Archivo sensores.py
+Se definen las variables `BROKER = "test.mosquitto.org"` y `PUERTO = 1883`.
 
-Contiene la clase `Sensor`.
+La variable `BROKER` contiene la dirección del servidor público MQTT que utiliza el proyecto, mientras que `PUERTO` indica el puerto por el cual se establece la comunicación.
 
-Su función es guardar los datos recibidos desde la ESP32, como la distancia y el estado del espacio.
-También permite consultar la información para que las demás clases puedan utilizarla.
+También se definen los temas `TEMA_GENERAL` y `TEMA_COMANDOS`. El primero corresponde a `parqueadero/estado_general` y el segundo a `parqueadero/comandos`.
 
-## Archivo espacios.py
+Además, el programa utiliza los temas individuales de los tres espacios para recibir sus datos.
 
-Contiene las clases `Espacio` y `Parqueadero`.
+### Clase ConexionMQTT y método init()
 
-La clase `Espacio` utiliza la información del sensor asociado para determinar si el espacio está libre, ocupado o sin lectura.
+La instrucción `class ConexionMQTT:` crea una clase que reúne las operaciones necesarias para manejar la conexión MQTT. Esto permite organizar la comunicación en un solo módulo y utilizar sus métodos desde otras partes del programa.
 
-La clase `Parqueadero` administra los tres espacios y permite contar cuántos están libres y cuántos están ocupados.
+El método `__init__(self)` se ejecuta cuando se crea un objeto de la clase.
 
-## Archivo historial.py
+Dentro de este método se crea el cliente MQTT mediante `mqtt.Client()`. Se configura la versión 2 de las funciones de respuesta de Paho y se establece el identificador `parqueadero_python_juan_2026`.
 
-Contiene la clase `Historial`.
+Después se inicializa `self.conectado = False`, que indica que inicialmente no hay una conexión confirmada. También se crea `self.estados = {}`, un diccionario vacío donde se almacenará la información recibida de los diferentes temas.
 
-Registra los eventos del sistema y agrega la hora en que ocurre cada uno.
-También permite consultar los eventos y limpiar los registros.
+Finalmente, se asignan las funciones que responderán a los eventos de conexión, desconexión y recepción de mensajes. De esta forma, el cliente sabe qué método debe ejecutar cuando ocurra cada evento.
 
-## Archivo alertas.py
+### Método conectar()
 
-Contiene la clase `Alerta`.
+El método `conectar(self)` inicia la conexión con el servidor MQTT.
 
-Revisa el estado de los espacios y muestra mensajes como:
+La instrucción `self.cliente.connect(BROKER, PUERTO, 60)` utiliza la dirección del servidor, el puerto y un intervalo de 60 segundos para establecer la comunicación.
 
-- Esperando información de los sensores.
-- ALERTA: Parqueadero lleno.
-- Todos los espacios están libres.
-- Hay espacios disponibles.
+Después se ejecuta `self.cliente.loop_start()`, que inicia el proceso encargado de atender los mensajes y eventos MQTT mientras la aplicación continúa funcionando.
 
-## Archivo interfaz.py
+Si no ocurre ningún error durante estas instrucciones, el método devuelve `True`.
 
-Contiene la clase `Interfaz`.
+Si se presenta un problema, el bloque `except` captura el error, lo muestra en la consola y devuelve `False`.
 
-Se encarga de construir la ventana gráfica utilizando Tkinter.Muestra el estado de conexión MQTT, los tres espacios, las distancias, los contadores, las alertas y el historial.
-También permite solicitar una actualización de los datos y limpiar los eventos registrados.
+### Método al_conectar()
+
+Este método se ejecuta cuando el cliente establece conexión con el servidor.
+
+La condición `if razon == 0:` comprueba si la conexión fue exitosa.
+
+Cuando se cumple, la variable `self.conectado` cambia a `True` y se muestra en la consola el mensaje de conexión.
+
+Después, el cliente se suscribe a los temas `parqueadero/espacio1`, `parqueadero/espacio2`, `parqueadero/espacio3` y `TEMA_GENERAL`.
+
+Estas suscripciones permiten que Python reciba los mensajes publicados por la ESP32 en cada uno de esos temas.
+
+### Método al_desconectar()
+
+Este método se ejecuta cuando se pierde la conexión con el servidor MQTT.
+
+La instrucción `self.conectado = False` actualiza el estado de la conexión para indicar que el cliente ya no está conectado.
+
+También se muestra un mensaje en la consola para identificar la desconexión.
+
+### Método al_recibir_mensaje()
+
+Este método procesa la información que llega desde la ESP32.
+
+Primero, `mensaje.topic` obtiene el nombre del tema por el cual llegó el mensaje. Esto permite identificar si la información corresponde a uno de los espacios o al estado general.
+
+Después, `mensaje.payload.decode()` convierte el contenido recibido en texto y `json.loads()` transforma ese contenido en un diccionario de Python.
+
+La instrucción `self.estados[tema] = informacion` guarda los datos recibidos en el diccionario `estados`, utilizando el nombre del tema como clave. Así se conserva la última información recibida para cada tema.
+
+Finalmente, se muestra en la consola el tema y la información recibida.
+
+Si ocurre algún problema durante el procesamiento, el bloque `except` captura el error y muestra un mensaje.
+
+### Método enviar_comando()
+
+Este método permite enviar instrucciones desde la aplicación de Python hacia la ESP32.
+
+Recibe un parámetro llamado `comando`, que contiene la instrucción que se desea transmitir.
+
+Antes de enviar el mensaje, comprueba la variable `self.conectado`. Si no existe conexión, muestra el mensaje correspondiente y devuelve `False`.
+
+Cuando la conexión está disponible, utiliza `json.dumps()` para organizar el comando en formato JSON.
+
+La información se prepara con la clave `accion` y el valor recibido en el parámetro `comando`.
+
+Por ejemplo, cuando se envía la instrucción `solicitar_estado`, el mensaje queda organizado como `{"accion": "solicitar_estado"}`.
+
+Después, el método `self.cliente.publish()` publica el mensaje en el tema `parqueadero/comandos`.
+
+La variable `resultado` guarda la respuesta de la operación.
+
+Finalmente, `resultado.rc == mqtt.MQTT_ERR_SUCCESS` comprueba si el mensaje se publicó correctamente. Si fue exitoso, devuelve `True`; de lo contrario, devuelve `False`.
+
+### Método desconectar()
+
+El método `desconectar(self)` se utiliza para cerrar la comunicación MQTT cuando la aplicación termina o ya no necesita utilizar el servidor.
+
+Primero ejecuta `self.cliente.loop_stop()` para detener el proceso que mantiene activo el funcionamiento del cliente.
+
+Después utiliza `self.cliente.disconnect()` para cerrar la conexión con el servidor MQTT.
+
+Por último, cambia `self.conectado` a `False`.
+
+### Funcionamiento general del archivo
+
+En conjunto, `conexion_mqtt.py` permite que la aplicación de escritorio y la ESP32 intercambien información mediante MQTT.
+
+La ESP32 publica los datos de los espacios del parqueadero y Python permanece suscrito a los temas correspondientes para recibirlos.
+
+Además, cuando el usuario solicita una actualización desde la interfaz, la aplicación utiliza el método `enviar_comando()` para transmitir la instrucción a la ESP32.
+
+De esta manera, este archivo funciona como el puente de comunicación entre el sistema de sensores y la aplicación gráfica.
 
 ---
 
-# CÓMO UTILIZAR LA APLICACIÓN
+## Archivo main.py – Programa principal de Python
 
-## Abrir el proyecto
+El archivo `main.py` es el encargado de iniciar y coordinar la aplicación de escritorio. Su responsabilidad es preparar los componentes que necesita el sistema para funcionar.
 
-Abrir la carpeta del proyecto en Visual Studio Code y verificar que se encuentren los archivos y carpetas necesarios.
+Entre ellos se encuentran los objetos que representan los sensores, los espacios del parqueadero, el historial, las alertas, la conexión MQTT y la interfaz gráfica.
 
-## Instalar la biblioteca MQTT
+Al comienzo se importan las clases desde sus respectivos módulos.
 
-Si todavía no está instalada, abrir la terminal y ejecutar:
+Después, dentro de la función `iniciar_programa()`, se crea la ventana principal de Tkinter.
 
-`pip install paho-mqtt`
+Se crean tres objetos de la clase `Sensor`, uno para cada espacio, y luego se crean los objetos `Espacio` asociados con esos sensores.
 
-## Iniciar la simulación
+Posteriormente se crea el objeto `Parqueadero`, que recibe una lista con los tres espacios.
 
-Abrir el proyecto del circuito en Wokwi e iniciar la simulación de la ESP32.
-La ESP32 debe conectarse a WiFi y al servidor MQTT.
+También se crean los objetos `Historial` y `Alerta`, encargados de registrar eventos y revisar la disponibilidad.
 
-## Ejecutar la aplicación
+Luego se crea el objeto `ConexionMQTT` y se inicia la conexión con el servidor.
 
-Abrir una terminal en la carpeta principal del proyecto y ejecutar:
+Después se construye la interfaz gráfica enviándole la ventana y los objetos que necesita para funcionar.
 
-`python main.py`
+Finalmente, se define la función `cerrar_programa()`, que desconecta MQTT y cierra la ventana.
 
-## Consultar la conexión
+La instrucción `ventana.mainloop()` mantiene activa la aplicación y permite que el usuario interactúe con ella.
 
-Al iniciar la aplicación, se muestra el estado de la conexión MQTT.
-Cuando la conexión se establece correctamente, aparece el mensaje:
-
-**Conexión MQTT: CONECTADA**
-
-## Consultar los espacios
-
-La interfaz muestra los tres espacios del parqueadero.
-Cada uno puede aparecer como LIBRE, OCUPADO o SIN LECTURA, dependiendo de la información recibida desde la ESP32.
-También se muestra la distancia registrada por cada sensor cuando hay información disponible.
-
-## Solicitar una actualización
-
-Presionar el botón **Solicitar actualización**.
-
-La aplicación envía un comando mediante MQTT para solicitar información a la ESP32.
-
-## Consultar las alertas
-
-Observar el mensaje que aparece debajo de los contadores para conocer la disponibilidad general del parqueadero.
-
-## Consultar el historial
-
-Cuando se detecta un cambio de estado, el sistema registra el evento con la hora correspondiente.
-Los registros aparecen en la sección Historial de eventos.
-
-## Limpiar el historial
-
-Presionar el botón **Limpiar historial** para eliminar los eventos que aparecen en la lista.
+La condición `if __name__ == "__main__":` hace que la función de inicio se ejecute cuando el archivo se inicia directamente.
 
 ---
 
-# PRUEBAS Y RESULTADOS
+## Archivo modelo/sensores.py – Administración de los sensores
 
-Durante las pruebas se verificó la comunicación entre la ESP32 y la aplicación de escritorio, el funcionamiento de los sensores y la actualización de la información mediante MQTT.
+Este archivo contiene la clase `Sensor`, que representa cada sensor utilizado por la aplicación de escritorio.
 
-## Prueba de conexión MQTT
+En el método `__init__(self, numero)` se recibe el número del sensor y se inicializan sus datos.
 
-Se inició la simulación de la ESP32 y posteriormente se ejecutó la aplicación en Python.
-Se verificó que la aplicación pudiera conectarse al servidor MQTT.
+La variable `self.numero` identifica el sensor, `self.distancia` comienza con el valor `None` y `self.estado` inicia con el texto `SIN_LECTURA`.
 
-## Prueba de recepción de datos
+El método `actualizar_datos(self, datos)` recibe un diccionario con la información enviada desde la ESP32.
 
-Se comprobó que Python recibiera los mensajes publicados por la ESP32 en los temas correspondientes a los tres espacios.
+Mediante `datos.get("estado", "SIN_LECTURA")` obtiene el estado del sensor y, mediante `datos.get("distancia")`, obtiene la distancia registrada.
 
-## Prueba de espacios ocupados y libres
+Los valores se guardan en los atributos del objeto.
 
-Se modificaron las distancias de los sensores durante la simulación en Wokwi.
-Se verificó que los cambios se reflejaran en la interfaz gráfica, mostrando los estados correspondientes.
+El método `leer_estado(self)` devuelve el estado actual del sensor, mientras que `leer_distancia(self)` devuelve la distancia almacenada.
 
-## Prueba de contadores
-
-Se comprobó que los contadores actualizaran la cantidad de espacios libres y ocupados de acuerdo con la información recibida.
-
-## Prueba de alertas
-
-Se verificó que la aplicación mostrara los mensajes correspondientes cuando todos los espacios estaban libres, cuando había espacios disponibles y cuando el parqueadero estaba lleno.
-
-## Prueba del historial
-
-Se comprobó que los cambios de estado generaran registros con la hora correspondiente.
-También se verificó el funcionamiento del botón para limpiar el historial.
-
-## Resultado general
-
-Las pruebas permitieron comprobar la comunicación entre la ESP32 y Python mediante MQTT y la actualización de los estados de los espacios en la interfaz gráfica.
+Estos métodos permiten que otros módulos consulten la información sin tener que acceder directamente a su proceso de actualización.
 
 ---
 
-# EVOLUCIÓN Y MEJORAS DEL PROYECTO
+## Archivo modelo/espacios.py – Control de los espacios
 
-El Parqueadero Inteligente se desarrolló en diferentes etapas hasta llegar a la integración actual.
+Este archivo contiene las clases `Espacio` y `Parqueadero`.
 
-## Parcial II: Sistema con ESP32
+La clase `Espacio` representa un lugar de estacionamiento y recibe dos datos al crearse: su número y el sensor asociado.
 
-Se desarrolló el sistema electrónico utilizando una ESP32 y tres sensores ultrasónicos HC-SR04.Se implementaron la conexión WiFi y la comunicación MQTT. También se utilizó Wokwi para realizar las pruebas de simulación.
+También utiliza la variable `ocupado`, que inicialmente tiene el valor `None`, porque todavía no se ha recibido una lectura válida.
 
-## Parcial III: Aplicación de escritorio
+El método `actualizar_estado()` consulta el sensor mediante `self.sensor.leer_estado()`.
 
-Se desarrolló una aplicación de escritorio utilizando Python y Tkinter.En esta etapa se trabajó con datos simulados para representar los estados de los espacios.Se implementaron clases y módulos para organizar el programa, además de contadores, alertas e historial de eventos.
+Si el resultado es `OCUPADO`, cambia `self.ocupado` a `True`.
 
-## Proyecto Final: Integración del sistema
+Si el resultado es `DISPONIBLE`, cambia el valor a `False`.
 
-En esta etapa se conectó la aplicación de escritorio con el sistema de la ESP32 mediante MQT La aplicación dejó de depender únicamente de distancias simuladas en Python y comenzó a recibir la información enviada por los sensores a través del servidor MQTT.También se incorporó la opción de solicitar actualizaciones desde la interfaz.Esta integración permitió unir los dos desarrollos y conseguir que los cambios realizados en la simulación de Wokwi se reflejaran en la aplicación de escritorio.
+Cuando el sensor no tiene una lectura válida, conserva el estado como `None`.
+
+Finalmente, devuelve el resultado para que otros módulos puedan utilizarlo.
+
+La clase `Parqueadero` recibe una lista de espacios y la almacena en `self.espacios`.
+
+El método `contar_libres()` recorre los espacios y cuenta aquellos cuyo método `actualizar_estado()` devuelve `False`.
+
+Por otro lado, `contar_ocupados()` realiza un recorrido similar, pero cuenta los espacios cuyo resultado es `True`.
+
+Esto permite obtener la cantidad de espacios libres y ocupados sin mezclar esa operación con la presentación gráfica.
+
+Los espacios que todavía no tienen lectura válida no se cuentan como libres ni como ocupados.
+
+---
+
+## Archivo modelo/historial.py – Registro de eventos
+
+Este archivo contiene la clase `Historial`, encargada de guardar los eventos que ocurren durante el funcionamiento del sistema.
+
+Al crear un objeto, el método `__init__(self)` prepara una lista vacía llamada `eventos`, donde se almacenan los registros.
+
+El método `agregar_evento(self, mensaje)` recibe una descripción del evento y obtiene la hora actual utilizando `datetime.now().strftime("%H:%M:%S")`.
+
+Después combina la hora con el mensaje, guarda el resultado en la lista y lo devuelve para que la interfaz también pueda mostrarlo.
+
+El método `obtener_eventos(self)` devuelve la lista de registros almacenados. Esto permite consultar el historial desde otras partes del programa.
+
+Por último, el método `limpiar(self)` utiliza `self.eventos.clear()` para eliminar todos los registros.
+
+Así, el historial puede administrarse desde un módulo independiente.
+
+---
+
+## Archivo modelo/alertas.py – Sistema de alertas
+
+Este archivo contiene la clase `Alerta`, que se encarga de revisar el estado general de los espacios y generar mensajes informativos.
+
+El método `verificar_parqueadero(self, espacios)` recibe la lista de espacios y crea tres contadores: `ocupados`, `libres` y `sin_lectura`.
+
+Después recorre los espacios y consulta su estado mediante `espacio.actualizar_estado()`.
+
+Cuando el resultado es `True`, aumenta el contador de ocupados.
+
+Cuando es `False`, aumenta el contador de libres.
+
+Si el resultado es `None`, aumenta el contador de espacios sin lectura.
+
+Al terminar el recorrido, el método revisa las condiciones del parqueadero.
+
+Si existe algún espacio sin lectura, devuelve un mensaje indicando que se está esperando información de los sensores.
+
+Si todos los espacios están ocupados, muestra una alerta de parqueadero lleno.
+
+Si todos están libres, informa que no hay vehículos ocupando los espacios.
+
+En los demás casos, indica que todavía hay espacios disponibles.
+
+La separación de esta lógica permite que las alertas se calculen independientemente de la ventana gráfica.
+
+---
+
+## Archivo interfaz/interfaz.py – Interfaz gráfica
+
+Este archivo contiene la clase `Interfaz`, encargada de coordinar la presentación de la información mediante Tkinter.
+
+Recibe la ventana principal y los objetos del parqueadero, historial, alertas y conexión MQTT.
+
+Su función es mostrar al usuario la información que entregan los demás módulos y permitir realizar operaciones desde la aplicación.
+
+La interfaz consulta el estado de los espacios, presenta los mensajes de alerta, muestra los datos de conexión y permite solicitar actualizaciones a la ESP32.
+
+La organización por vistas permite separar las diferentes partes de la aplicación.
+
+La vista principal presenta los espacios del parqueadero; la vista de estadísticas muestra las cantidades de espacios libres, ocupados y sin lectura; la vista de historial permite consultar los eventos registrados; y la vista de conexión presenta el estado de MQTT y el control para solicitar información.
+
+Esta separación facilita modificar el diseño de una vista sin tener que cambiar la lógica de los sensores, el historial o la comunicación.
+
+---
+
+## Firmware/main.py – Programa principal de la ESP32
+
+Este archivo es el punto de inicio del programa que se ejecuta en la tarjeta ESP32 mediante MicroPython.
+
+Su responsabilidad es coordinar las diferentes operaciones del firmware, incluyendo la configuración inicial, la conexión WiFi, la comunicación MQTT y la lectura de los sensores.
+
+El programa principal utiliza los módulos del firmware para realizar las tareas necesarias.
+
+De esta manera, evita concentrar toda la programación en un único archivo y facilita identificar dónde se encuentra cada función del sistema.
+
+---
+
+## Firmware/config.py – Configuración de componentes
+
+El archivo `config.py` contiene los datos de configuración utilizados por el firmware.
+
+Su finalidad es mantener organizados los valores necesarios para identificar los pines de conexión de los sensores y otros componentes.
+
+Al separar la configuración del resto del programa, se facilita realizar cambios en las conexiones sin tener que modificar todas las instrucciones del sistema.
+
+También permite que los demás módulos consulten los valores definidos en un mismo lugar.
+
+---
+
+## Firmware/sensores.py – Lectura de los sensores ultrasónicos
+
+Este módulo contiene las instrucciones relacionadas con el funcionamiento de los sensores ultrasónicos conectados a la ESP32.
+
+Su responsabilidad es realizar las mediciones de distancia y proporcionar los valores que posteriormente se utilizan para determinar el estado de cada espacio.
+
+Cada sensor se relaciona con uno de los tres lugares del parqueadero.
+
+Las mediciones permiten identificar si existe un objeto dentro de la zona de detección.
+
+La información obtenida se utiliza después para preparar los datos que se envían a la aplicación de Python.
+
+---
+
+## Firmware/wifi.py – Conexión inalámbrica
+
+El archivo `wifi.py` contiene la parte encargada de establecer la conexión de la ESP32 con una red inalámbrica.
+
+Esta conexión es necesaria para que la tarjeta pueda comunicarse con el broker MQTT a través de internet.
+
+Su separación permite mantener las instrucciones de conexión WiFi independientes de las lecturas de los sensores y del envío de mensajes.
+
+De esta manera, el programa principal puede utilizar este módulo cuando necesita establecer la comunicación.
+
+---
+
+## Firmware/mqtt.py – Comunicación MQTT de la ESP32
+
+Este módulo administra la comunicación MQTT desde la tarjeta ESP32.
+
+Su función es permitir que la información obtenida por los sensores se publique en los temas correspondientes para que la aplicación de Python pueda recibirla.
+
+También permite manejar los mensajes de comandos que llegan desde la aplicación.
+
+Por ejemplo, Python puede enviar una solicitud de actualización utilizando el tema `parqueadero/comandos`.
+
+La ESP32 debe procesar esa instrucción según el funcionamiento programado en el firmware.
+
+La comunicación MQTT permite mantener conectadas las dos partes del proyecto sin necesidad de que la aplicación de escritorio acceda directamente a los sensores.
+
+---
+
+## Archivo diagram.json – Circuito en Wokwi
+
+El archivo `diagram.json` contiene la descripción de los componentes y las conexiones utilizadas en el simulador Wokwi.
+
+Permite representar la ESP32 y los sensores ultrasónicos dentro del circuito virtual.
+
+Este archivo facilita visualizar cómo están organizados los componentes y revisar las conexiones utilizadas durante las pruebas del proyecto.
+
+---
+
+# INTERFAZ GRÁFICA Y FUNCIONAMIENTO PARA EL USUARIO
+
+La aplicación de escritorio utiliza Tkinter para presentar la información del parqueadero.
+
+Su propósito es que el usuario pueda consultar el estado de los espacios de una manera sencilla, sin necesidad de interpretar directamente los mensajes MQTT.
+
+La pantalla principal permite observar los tres espacios y distinguir si están ocupados, libres o sin lectura.
+
+También presenta mensajes relacionados con el estado general del parqueadero.
+
+Las estadísticas permiten consultar el total de espacios, la cantidad de espacios ocupados, los disponibles y aquellos que todavía no tienen información válida.
+
+Como cada espacio representa un lugar para un vehículo, la cantidad de espacios ocupados también permite conocer cuántos vehículos se encuentran registrados dentro del parqueadero.
+
+El historial conserva los eventos generados durante la ejecución, incluyendo cambios de estado y solicitudes de actualización.
+
+La vista de conexión permite consultar si la aplicación se encuentra conectada al servidor MQTT y solicitar información a la ESP32.
+
+La organización de estas funciones en diferentes vistas busca mejorar la navegación y evitar que toda la información aparezca mezclada en una sola pantalla.
+
+---
+
+# PRUEBAS DEL SISTEMA
+
+Durante el desarrollo se utiliza Wokwi para simular el circuito de la ESP32 y los sensores ultrasónicos. Esto permite comprobar el funcionamiento del programa sin depender exclusivamente de componentes físicos.
+
+Las pruebas del sistema contemplan los siguientes aspectos:
+
+- Verificar que la ESP32 pueda iniciar el programa.
+- Comprobar la lectura de los tres sensores.
+- Revisar que los estados de los espacios puedan identificarse como ocupados o disponibles.
+- Comprobar que la ESP32 pueda establecer la conexión WiFi.
+- Verificar el intercambio de mensajes mediante MQTT.
+- Revisar que Python reciba los mensajes publicados por la ESP32.
+- Comprobar que la interfaz actualice los estados de los espacios.
+- Verificar que el historial registre los eventos.
+- Comprobar que las alertas informen sobre la disponibilidad del parqueadero.
+
+Las pruebas deben realizarse revisando tanto el funcionamiento de la simulación como la información que aparece en la aplicación de escritorio.
+
+De esta manera se puede comprobar que los diferentes módulos trabajen de forma coordinada.
+
+## Evidencias del funcionamiento
+
+**Primera evidencia**
+
+En esta imagen podemos ver ya como nos quedó terminado el proyecto, en la interfaz gráfica podemos notar los espacios 1-2-3 en verde que significa libre, también podemos evidenciar que hay un historial de eventos que nos muestra a qué hora hay un espacio ocupado y libre. Ademas la conexion mqtt facilita la comunicación con el ESP32, permitiendo así consultar y actualizar la información del sistema.
+
+**Segunda evidencia**
+
+En esta imagen podemos observar cómo cambio la distancia para que luego vean en la siguiente imagen como se cambia de espacio libre a ocupado.
+
+**Tercera evidencia**
+
+Como pueden observar en la imagen se ve que 3 de los espacios dos estan ocupados y uno libre ya que el sensor ultrasónico mide la distancia y asi nos permite observar los estados, también podemos visualizar el historial de eventos los cual cambia debido a lo que se acaba de mencionar.
+
+---
+
+# ORGANIZACIÓN Y MANTENIMIENTO DEL CÓDIGO
+
+Una parte importante del desarrollo fue separar las responsabilidades del programa mediante módulos y clases.
+
+Esta organización permite que cada archivo se encargue de una función específica y que el programa principal pueda coordinar los componentes sin contener toda la lógica.
+
+Por ejemplo, cuando se necesita consultar el estado de un espacio, la interfaz utiliza las clases del modelo. Cuando se necesita registrar un evento, utiliza el módulo de historial. Cuando se requiere enviar una solicitud a la ESP32, utiliza la clase de conexión MQTT.
+
+Esta forma de trabajo facilita encontrar errores, realizar modificaciones y agregar nuevas funciones en el futuro.
+
+También permite comprender mejor el funcionamiento del proyecto, porque las instrucciones relacionadas con una misma tarea se encuentran agrupadas.
 
 ---
 
 # CONCLUSIONES
 
-El desarrollo del Proyecto Final Parqueadero Inteligente permitió aplicar conocimientos de Python, MicroPython, programación orientada a objetos, interfaces gráficas y comunicación entre dispositivos.Se logró integrar una ESP32 con una aplicación de escritorio desarrollada en Python, utilizando WiFi y el protocolo MQTT para transmitir la información de los sensores.La interfaz permite visualizar los tres espacios, consultar sus estados, observar las distancias, revisar los contadores, recibir alertas y consultar el historial de eventos.La organización del código mediante clases y módulos permitió separar las responsabilidades del sistema y facilitar su comprensión y mantenimiento.Además, el uso de Wokwi permitió realizar pruebas de funcionamiento sin necesidad de contar con todos los componentes físicos.
+El desarrollo de estel proyecto llamado Parqueadero Inteligente permitió integrar diferentes herramientas y tecnologías para construir un sistema de supervisión de espacios de estacionamiento esto se llevo acabo ya que hicimos este proceso muy interesante y a medida íbamos avanzando e implementando nuevas cosas.
 
-## Mejoras futuras
+Mediante los sensores ultrasónicos y la ESP32 fue posible obtener información sobre la presencia de vehículos, mientras que la comunicación WiFi y MQTT permite transmitir esos datos hacia una aplicación desarrollada en Python.
 
-Como posibles mejoras se podría implementar una base de datos para conservar el historial de eventos, agregar más espacios de estacionamiento y mejorar la seguridad de la comunicación MQTT.Creo que También se podría realizar la instalación física del sistema para probarlo en un parqueadero real y
-comprobar el proyecto en si.
+La utilización de Tkinter permitió crear una interfaz gráfica para consultar los estados de los espacios, revisar las estadísticas y acceder a los eventos registrados.
+
+Además, la separación del programa en módulos y clases facilita la organización del código y permite que cada parte tenga una responsabilidad definida.
+
+Durante el desarrollo también se trabajó con Wokwi para simular el circuito y realizar pruebas del funcionamiento de la ESP32 y sus componentes. Esto permitió avanzar en la integración entre el firmware y la aplicación de escritorio.
+
+Finalmente, el proyecto permitió aplicar conocimientos de programación, comunicación entre dispositivos, manejo de sensores, programación orientada a objetos y desarrollo de interfaces gráficas.
+
+También permitió comprender la importancia de documentar el código y organizar adecuadamente los archivos para facilitar su mantenimiento y futuras mejoras, y asi si algun dia continuamos este proyecto u otra persona se le facilite con este pdf realizarlo.
+
+---
+
+# POSIBLES MEJORAS FUTURAS
+
+Como posibles mejoras para el proyecto se pueden considerar la incorporación de más espacios de estacionamiento, el almacenamiento permanente de los registros, la implementación de reportes de ocupación y la inclusión de notificaciones cuando el parqueadero se encuentre lleno.
+
+También se puede mejorar la presentación gráfica, incorporar nuevos controles y ampliar las opciones de supervisión para que el sistema sea más completo y fácil de utilizar.
